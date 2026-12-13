@@ -2,9 +2,9 @@
 An experimental Merkle certificate lab by Uday Bathoju. MIT licensed.
 
 ## Hosted access and privacy
-Choose Continue with GitHub on the hosted site. Supabase authenticates your GitHub account and email. First-time visitors enter an international phone number, city and country and accept the registration notice. Phone and location are self-reported. Registration does not grant publicly trusted certificates.
+Choose Continue with GitHub on the hosted site. Supabase authenticates your GitHub account and email. First-time visitors enter their city and country and accept the registration notice. Location is self-reported. Registration does not grant publicly trusted certificates.
 
-Uday Bathoju uses the information for access and the registration directory. Completed registrations in Supabase (Tokyo) expire after 10 years in the daily cleanup. To delete yours earlier, choose Delete my registration within 10 minutes of signing in. An incomplete sign-in can leave an authentication record. Do not put personal details in public GitHub issues. Sign out or reload to clear the current lab session.
+Uday Bathoju uses the information for access and the registration directory. Completed registrations in Supabase (Tokyo) are removed by scheduled cleanup. To delete yours earlier, choose Delete my registration within 10 minutes of signing in. An incomplete sign-in can leave an authentication record. Do not put personal details in public GitHub issues. Sign out or reload to clear the current lab session.
 
 The registration screen covers the hosted interface. The MIT-licensed source, CLI and local lab remain public. Private registration data is protected at the database layer. Local runs do not register users.
 
