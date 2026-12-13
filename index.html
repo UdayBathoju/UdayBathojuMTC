@@ -10,16 +10,15 @@
 <h1>Merkle certificate lab</h1>
 <p>Generate ML-DSA-44 certificates, explore the Merkle tree and test what happens when a leaf changes.</p>
 <div class="steps"><b>1 &nbsp; Sign in with GitHub</b><b>2 &nbsp; Register once</b><b>3 &nbsp; Open the lab</b></div>
-<p>GitHub shares your account identity and verified email with Supabase for sign-in. On your first visit, enter your phone number, city and country. Returning users go straight to the lab.</p>
+<p>GitHub shares your account identity and verified email with Supabase for sign-in. On your first visit, enter your city and country. Returning users go straight to the lab.</p>
 <button id="github" type="button">Continue with GitHub</button>
 <p id="feedback" role="status" aria-live="polite"></p>
 <form id="profile" hidden>
-<label>Phone number with country code<input id="phone" type="tel" autocomplete="tel" placeholder="+91 …" maxlength="24" required></label>
 <label>City<input id="city" autocomplete="address-level2" maxlength="80" required></label>
 <label>Country<input id="country" autocomplete="country-name" minlength="2" maxlength="80" required></label>
 <label class="consent"><input type="checkbox" required> I agree to the collection and retention of my registration details as described below.</label>
 <button id="join" type="submit">Register and open lab</button></form>
-<aside><strong>Registration privacy</strong><p>Uday Bathoju uses these details to manage access and maintain the lab registration directory. Completed registrations are stored privately in Supabase in Tokyo for 10 years from registration, unless you delete yours sooner. No GPS location is collected. GitHub sign-in creates an authentication record even if you leave before completing registration.</p><p>To remove your registration, sign in and choose Delete my registration within 10 minutes. The open-source download remains available without registration.</p></aside>
+<aside><strong>Registration privacy</strong><p>Uday Bathoju uses these details to manage access and maintain the lab registration directory. Supabase stores completed registrations privately in Tokyo until scheduled deletion or earlier removal at your request. No GPS location is collected. GitHub sign-in creates an authentication record even if you leave before completing registration.</p><p>To remove your registration, sign in and choose Delete my registration within 10 minutes. The open-source download remains available without registration.</p></aside>
 <noscript>Enable JavaScript to sign in.</noscript></section>
 <div id="lab" hidden><header><small>ML-DSA-44 &nbsp; / &nbsp; SHA-256</small>
 <h1>Merkle certificate lab</h1>
@@ -37,4 +36,4 @@
 <p>Each standalone .cer includes the shared signature. A verifier that has already authenticated the checkpoint can use the shorter path. The byte comparison excludes certificate fields and network overhead.</p>
 <p>This browser uses Web Crypto when available. Otherwise it loads @noble/post-quantum 0.5.4 from esm.sh. For offline generation, use the included Node.js CLI. Download the source for independent file verification instructions.</p></details>
 </div><footer>Created by Uday Bathoju · MIT license <strong>Experimental only · No domain validation or public TLS trust</strong></footer></main>
-<script type="module" src="register.mjs"></script></html>
+<script type="module" src="register.mjs?v=2"></script></html>
