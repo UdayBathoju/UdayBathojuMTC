@@ -1,0 +1,7 @@
+*.pem
+*.cer
+*.sig
+*.logentry
+lab*/
+*.bin
+.env*
