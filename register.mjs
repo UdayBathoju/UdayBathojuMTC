@@ -30,7 +30,7 @@ if(id('google')){
 async function status(){
  const rows=await request('/rest/v1/mtc_registrations?select=user_id&limit=1');
  if(!rows.length){id('profile').hidden=false;say('Complete your profile to enter the lab.');return}
- await import('./app.mjs?v=8');
+ await import('./app.mjs?v=9');
  id('profile').reset();access.hidden=true;lab.hidden=false;
 }
 async function start(){
