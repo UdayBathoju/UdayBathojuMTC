@@ -108,7 +108,22 @@ function network(){
  };
 }
 function resetSession(){request7++;$('ledger7').textContent='';epoch++;phase=0;proof=null;checked=null;network()}
-function refresh(){if(!lab)return;part7=0;website7();tour();sizes();resetSession()}
+function refresh(){
+ if(!lab)return;
+ part7=0;
+ const errors=[];
+ for(const [id,paint] of [['desktop',website7],['explorer',tour],['sizes',sizes],['session',resetSession]]){
+  try{paint()}catch(err){
+   console.error(id,err);errors.push(id);
+   const retry=document.createElement('button');
+   retry.textContent='Retry view';
+   retry.onclick=()=>{try{paint()}catch(error){console.error(error)}};
+   $(id).replaceChildren('Unable to display this view. ',retry);
+  }
+ }
+ if(errors.length)$('status').textContent='Certificate generation succeeded. View errors: '+errors.join(', ');
+ return errors;
+}
 
 function render(){
  const n=lab?.records.length||+$('count').value,depth=Math.log2(n);
@@ -157,9 +172,9 @@ $('form').onsubmit=async e=>{
  try{
  const next=await issue($('ca').value.trim(),$('dns').value.trim().toLowerCase(),+$('count').value);
  for(let i=0;i<next.records.length;i++)if(!await next.verifyPath(i))throw Error('Verification failed');
- lab=next;selected=0;lesson=0;fault='ok';render();refresh();$('scroll').scrollTo(0,0);
+ lab=next;selected=0;lesson=0;fault='ok';render();if(refresh().length)return;$('scroll').scrollTo(0,0);
  $('status').textContent='Verified all '+lab.records.length+' paths and the shared signature · '+lab.engine+' · Select a leaf to inspect its proof.';
- }catch(e){if(!lab){$('desktop').textContent='No batch yet. Use Tree builder to retry.';switchView('build');}$('status').textContent='Could not generate. '+e.message+' Use HTTPS or localhost and check access to esm.sh. Existing results are unchanged.'}
+ }catch(e){if(!lab){$('desktop').textContent='No batch yet. Use Certificate builder to retry.';switchView('build');}$('status').textContent='Could not generate. '+e.message+' Use HTTPS or localhost and check access to esm.sh. Existing results are unchanged.'}
  finally{$('generate').disabled=false;$('form').removeAttribute('aria-busy')}
 };
 for(const id of ['ca','dns','count'])$(id).oninput=()=>{if(!lab){selected=0;render()}else $('status').textContent='Generate a new batch to apply changes. The previous batch is shown below.'};
@@ -186,7 +201,7 @@ menu.setAttribute('aria-label','Application menu');menu.setAttribute('role','nav
 function overview8(){const r=lab.records[selected];$('endpoint8').innerHTML=lab.records.map((x,i)=>'<option value="'+i+'" '+(i===selected?'selected':'')+'>'+x.name+'</option>').join('');
  const desk=$('desktop'),win=desk.querySelector('.window'),controls=desk.querySelector('.row');
  desk.replaceChildren();desk.insertAdjacentHTML('afterbegin','<div class="row" style="margin-bottom:20px"><div><div class="eyebrow8">CERTIFICATE WORKSPACE</div><h1 style="overflow-wrap:anywhere">'+r.name+'</h1></div><button class="next7" id="create8">＋ New certificate tree</button></div><div class="metrics">'+stats()+'</div><div class="grid8"><div id="flow8"></div><section><div class="eyebrow8">ACTIVE CERTIFICATE</div><h2>Identity &amp; trust</h2><dl><dt>Root certificate authority</dt><dd>'+lab.label+'</dd><dt>Signature scheme</dt><dd>ML-DSA-44</dd><dt>Proof position</dt><dd>Leaf '+selected+' · '+r.path.length+' sibling hashes</dd><dt>Valid until</dt><dd>'+new Date((lab.start+86400)*1000).toUTCString()+'</dd><dt>CA public key fingerprint · SHA-256</dt><dd><code>'+lab.rootPin+'</code></dd></dl><button id="run8" class="start">Inspect proof →</button></section></div>');
- win.querySelector('.chrome').innerHTML='<strong>Website trust path</strong><span>Simulation · HTTPS / 443</span>';controls.className='rail';$('tls7').removeAttribute('style');win.querySelector('#readout').append(controls);$('flow8').append(win);$('create8').onclick=()=>switchView('build');$('run8').onclick=()=>switchView('tour');
+ win.querySelector('.chrome').innerHTML='<strong>Website trust path</strong><span>Simulation · HTTPS / 443</span>';controls.className='rail';controls.querySelector('#tls7').removeAttribute('style');win.querySelector('#readout').append(controls);$('flow8').append(win);$('create8').onclick=()=>switchView('build');$('run8').onclick=()=>switchView('tour');
 }
 function assess8(s){
  const u=s.toUpperCase().replaceAll('-','_');
