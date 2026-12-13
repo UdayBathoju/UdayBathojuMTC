@@ -2,7 +2,7 @@
 An experimental Merkle certificate lab by Uday Bathoju. MIT licensed.
 
 ## Start on Windows or Linux
-Visit [the online generator](https://ridertelangana-coder.github.io/udayMTC/) or use Node.js 26 and run **node serve.mjs** then visit http://127.0.0.1:8716/.
+Visit [the online generator](https://udaybathoju.github.io/UdayBathojuMTC/) or use Node.js 26 and run **node serve.mjs** then visit http://127.0.0.1:8716/.
 Choose a CA name, a test DNS name and 4–64 leaves. Generate a batch, select a leaf, verify its proof and try an altered leaf. Download the three .cer files together before reloading. Names are lab labels only. Each run creates a different trust anchor. The HTML never uses your existing CA keys.
 
 ## Verify independently
