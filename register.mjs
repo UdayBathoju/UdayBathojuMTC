@@ -44,10 +44,10 @@ async function start(){
  }catch{say('Could not confirm registration. Please sign in again with a verified GitHub email.');id('github').disabled=false;id('github').hidden=false}
 }
 id('profile').onsubmit=async e=>{
- e.preventDefault();const phone=id('phone').value.replace(/[ ()-]/g,''),city=id('city').value.trim(),country=id('country').value.trim();
- if(!/^\+[1-9]\d{7,14}$/.test(phone)||!city||country.length<2)return say('Enter your international phone number, city and country.');
+ e.preventDefault();const city=id('city').value.trim(),country=id('country').value.trim();
+ if(!city||country.length<2)return say('Enter your city and country.');
  id('join').disabled=true;
- try{await request('/rest/v1/mtc_registrations',{phone,city,country});await status()}
+ try{await request('/rest/v1/mtc_registrations',{city,country});await status()}
  catch{say('Registration failed. Sign in again or check the entered details.')}
  finally{id('join').disabled=false}
 };
