@@ -78,11 +78,12 @@ const caSignatureAlgorithm = keyAlgorithm; // RFC 9881: ML-DSA-44, absent parame
 const critical = der(1,bytes(255));
 const caUsage = seq(oid('551d0f'),critical,octets(der(3,bytes(2,4))));
 const basicCA = seq(oid('551d13'),critical,octets(seq(critical)));
-async function conventional(rootName,serial, start, subject, key, extensions, signer) {
+async function conventional(rootName,serial, start, subject, key, extensions, signer, retain) {
   const validity = seq(utc(start),utc(start+30*86400));
   const tbs = seq(version,der(2,bytes(serial)),caSignatureAlgorithm,rootName,validity,subject,key,der(163,seq(...extensions)));
   const signature=await signer.sign(tbs);
   check(await signer.verify(tbs,signature),'CA signature failed');
+  if(retain)retain(tbs,signature);
   return seq(tbs,caSignatureAlgorithm,bitString(signature));
 }
 
@@ -119,7 +120,8 @@ export async function issue(label,dns,n){
  const start=Math.floor(Date.now()/1000),rn=commonName(label);
  const rootID=(await hash(root.spki)).slice(0,20);
  const rootCert=await conventional(rn,1,start,rn,root.spki,[basicCA,caUsage,seq(oid('551d0e'),octets(octets(rootID)))],root);
- const issuer=await conventional(rn,2,start,ca.issuer,signer.spki,issuerExtensions(ca,n),root);
+ let verifyIssuer;
+ const issuer=await conventional(rn,2,start,ca.issuer,signer.spki,issuerExtensions(ca,n),root,(tbs,sig)=>{verifyIssuer=()=>root.verify(tbs,sig)});
  const records=[],keys=[];
  for(let i=0;i<n;i++){
   const name=i?'leaf'+i+'.'+dns:dns;
@@ -153,5 +155,18 @@ export async function issue(label,dns,n){
   const valid=await keys[i].verify(data,sig);
   return {valid,nonce:hex(nonce),transcript:hex(transcript),bytes:sig.length};
  }
- return {prove,rootPin:hex(await hash(root.spki)),rootCert,issuer,records,levels,digest,input,signature,verifyPath,engine,label,start};
+ async function audit(i,alter=false){
+  const record=records[i],log=record.log.slice();
+  if(alter)log[log.length-1]^=1;
+  let h=await hash(cat(bytes(0),log));
+  const steps=[{input:log.length+1,result:hex(h)}];
+  for(const [j,sibling] of record.path.entries()){
+   const left=(i>>j)&1,prev=h;
+   h=left?await parent(sibling,h):await parent(h,sibling);
+   steps.push({left:hex(left?sibling:prev),right:hex(left?prev:sibling),result:hex(h)});
+  }
+  const now=Date.now()/1000;
+  return {steps,issuerOK:await verifyIssuer(),timeOK:now>=start&&now<start+86400,rootOK:hex(h)===hex(digest),signatureOK:await signer.verify(input,signature)};
+ }
+ return {audit,prove,rootPin:hex(await hash(root.spki)),rootCert,issuer,records,levels,digest,input,signature,verifyPath,engine,label,start};
 }
