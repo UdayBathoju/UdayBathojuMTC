@@ -50,4 +50,4 @@ function draw(k){let edges='',nodes='';for(let j=0;j<=3;j++)for(let i=0;i<(8>>j)
 }
 diagram.innerHTML=edges+nodes+'<text x="220" y="32" fill="#bcfa8b" font-family="monospace" font-size="13">udayroot</text>';demo.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===k)));document.getElementById('caption').textContent='Leaf '+k+'  /  3 sibling hashes  /  96 bytes';}
 for(let i=0;i<8;i++){const b=document.createElement('button');b.textContent=i;b.style.left=(i*12.5+.75)+'%';b.setAttribute('aria-label','Trace leaf '+i);b.onclick=()=>draw(i);demo.append(b)}draw(2);
-</script><script type="module" src="register.mjs?v=8"></script></html>
+</script><script type="module" src="register.mjs?v=9"></script></html>
