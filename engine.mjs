@@ -120,11 +120,12 @@ export async function issue(label,dns,n){
  const rootID=(await hash(root.spki)).slice(0,20);
  const rootCert=await conventional(rn,1,start,rn,root.spki,[basicCA,caUsage,seq(oid('551d0e'),octets(octets(rootID)))],root);
  const issuer=await conventional(rn,2,start,ca.issuer,signer.spki,issuerExtensions(ca,n),root);
- const records=[];
+ const records=[],keys=[];
  for(let i=0;i<n;i++){
   const name=i?'leaf'+i+'.'+dns:dns;
   const key=await keygen();
-  records.push({name,...await entry(ca,i,key.spki,start,name)});
+  keys.push(key);
+  records.push({name,spki:key.spki,...await entry(ca,i,key.spki,start,name)});
  }
  const levels=[records.map(r=>r.leaf)];
  while(levels.at(-1).length>1){
@@ -144,5 +145,13 @@ export async function issue(label,dns,n){
   for(const [j,s] of records[i].path.entries())h=(i>>j)&1?await parent(s,h):await parent(h,s);
   return hex(h)===hex(digest) && await signer.verify(subtree(ca,h,n),signature) && Date.now()/1000<start+86400;
  }
- return {rootCert,issuer,records,levels,digest,input,signature,verifyPath,engine,label,start};
+ async function prove(i,wrongKey=false){
+  const nonce=crypto.getRandomValues(new Uint8Array(32));
+  const transcript=await hash(cat(encode('MTC lab demonstration'),nonce,records[i].cert,issuer));
+  const data=cat(new Uint8Array(64).fill(32),encode('TLS 1.3, server CertificateVerify'),bytes(0),transcript);
+  const sig=await keys[wrongKey?i^1:i].sign(data);
+  const valid=await keys[i].verify(data,sig);
+  return {valid,nonce:hex(nonce),transcript:hex(transcript),bytes:sig.length};
+ }
+ return {prove,rootPin:hex(await hash(root.spki)),rootCert,issuer,records,levels,digest,input,signature,verifyPath,engine,label,start};
 }
