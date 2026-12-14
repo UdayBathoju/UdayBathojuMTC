@@ -16,6 +16,86 @@
 #downloads{margin-top:18px}
 @media(prefers-reduced-motion:no-preference){.preview circle{animation:reveal .6s ease-out both;transform-box:fill-box;transform-origin:center}.preview circle:nth-last-of-type(-n+8){animation-delay:.3s}@keyframes reveal{from{opacity:0;transform:scale(.4)}}button{transition:transform .2s,background .2s}button:hover{transform:translateY(-2px)}}
 @media(max-width:900px){.launch{grid-template-columns:1fr}.preview{max-width:340px;margin:auto}header{position:static}}
+
+#introduceBtn,#optional,#view section:has(#optional){display:none!important}
+body:has(#welcome[open]){overflow:hidden}#shell[inert]{filter:blur(7px);pointer-events:none;user-select:none}
+#welcome{width:min(92vw,528px);max-height:92dvh;overflow:auto;background:radial-gradient(ellipse at top right,#153d4b,transparent 54%),#0c192e;color:#effaff;border:1px solid #365064;border-radius:24px;padding:clamp(20px,4vw,38px);box-shadow:0 25px 110px #0009;color-scheme:dark}
+#welcome::backdrop{background:#040e20a6;backdrop-filter:blur(3px)}#welcome h1{font-size:clamp(27px,4vw,36px);letter-spacing:-.04em;line-height:1.12;margin:18px 0 10px;color:white}#welcome p{color:#bdcde0;line-height:1.55;margin:8px 0 18px}#welcome small{color:#70f5d8;letter-spacing:.13em}#welcome label{display:block;color:#e2efff;margin:12px 0;font-size:14px}#welcome input,#welcome select{background:#081326;border:1px solid #354e68;color:white;padding:12px;margin-top:6px;width:100%}#welcome input:focus{border-color:#63e6cc}#welcome summary{color:#79dcca;cursor:pointer;font-size:14px}#welcome details{padding:6px 0 12px}#welcome .policy{font-size:13px;margin:10px 0 18px}#welcome button{background:#122b42;color:white;margin:4px 0}#welcome button.primary{background:#77f3d0;color:#072339;width:100%;font-weight:750}#welcome #adminEntry{background:transparent;color:#a9c5db;display:block;margin:8px auto 0;border:none;font-size:13px}#welcome #entryError{color:#ffbf9e;margin:8px 0}#welcome.wide{width:min(96vw,1140px)}#welcome .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}#welcome .metrics div{padding:16px;border-radius:14px;background:#142d46;color:#bfd4ed}#welcome .metrics strong{display:block;font-size:28px;color:#75f2cd}#welcome .scrollbox{overflow:auto;max-height:42vh}#welcome table{width:100%;white-space:nowrap;color:white}#welcome th{position:sticky;top:0;background:#18344a;color:#c2f8ee;text-align:left}#welcome td,#welcome th{padding:11px}#welcome button[aria-pressed=true]{color:#052333;background:#79f4d2}#welcome .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#welcome progress{accent-color:#59e2c8;width:96px;margin-left:12px}#welcome img{background:white;padding:10px;display:block;margin:auto}
 </style></head><body>
 <div id="gate"></div><div id="shell" hidden><aside class="side" id="nav"></aside><main><header><div class="row"><button id="menuToggle" aria-label="Navigation">☰</button><b id="crumb"></b></div><div class="row"><button id="search">Search · Ctrl K</button><select aria-label="Detail" id="mode"><option>Beginner</option><option>Advanced</option><option>Research</option></select><button id="theme">Light</button><button id="exit">Reset</button><button id="introduceBtn">Introduce yourself</button></div></header><div id="page"></div></main></div>
-<dialog id="introduce"></dialog><dialog id="palette"><div class="between"><h2>Find a tool</h2><button id="close">Close</button></div><input id="quick" placeholder="Search by task or algorithm" aria-label="Search tools"><div id="hits"></div></dialog><div role="alert" id="notice"></div><script type="module" src="./studio.js"></script></body></html>
+<dialog id="introduce"></dialog><dialog id="palette"><div class="between"><h2>Find a tool</h2><button id="close">Close</button></div><input id="quick" placeholder="Search by task or algorithm" aria-label="Search tools"><div id="hits"></div></dialog><div role="alert" id="notice"></div><dialog id="welcome" aria-labelledby="introTitle"><form id="visitForm" method="post"><small>UDAYBATHOJU MTC</small><h1 id="introTitle">Introduce yourself</h1><p>Enter your name and city to open the Merkle Trust Lab. No account needed.</p>
+<label>Name <input name="name" autocomplete="name" required maxlength="100" autofocus placeholder="Your name"></label>
+<label>City <input name="city" autocomplete="address-level2" required maxlength="100" placeholder="Your city"></label>
+<details><summary>More details · optional</summary><label>Country<input name="country" maxlength="100" autocomplete="country-name"></label><label>Email<input type="email" name="email" maxlength="160" autocomplete="email"></label><label>Organization<input name="organization" maxlength="120" autocomplete="organization"></label><label>Job title<input name="designation" maxlength="120" autocomplete="organization-title"></label></details>
+<p class="policy">By entering, you share these details, the visit time and a random browser ID with Uday Bathoju for private visitor reporting. Records are scheduled for deletion after 30 days. The browser ID expires after 30 days. Location comes from your entries.</p>
+<div id="entryError" role="alert"></div><button class="primary" id="enterLab" type="submit">Enter the lab →</button><button type="button" id="adminEntry">Admin login</button></form></dialog><script>
+(()=>{
+const el=id=>document.getElementById(id),shell=el('shell'),modal=el('welcome'),form=el('visitForm'),error=el('entryError'),enter=el('enterLab'),admin=el('adminEntry');
+const host='https://opudqawivifitmmlquwf.supabase.co',key='sb_publishable_g9zv7fDR31dxmp7N4dkJNQ_cnVguUZy';
+let token='',locked=false,visitId,device,clock;
+shell.inert=true;modal.oncancel=e=>e.preventDefault();modal.showModal();
+window.addEventListener('keydown',e=>{if(modal.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.stopImmediatePropagation();e.preventDefault()}},true);
+const code=new URLSearchParams(location.search).get('code');
+if(code)history.replaceState({},'',location.pathname);
+function browserId(){
+ const now=Date.now();try{const old=JSON.parse(localStorage.getItem('mtc-browser-v1'));if(old?.until>now&&/^[a-f\d-]{36}$/.test(old.id))return old.id}catch{}
+ const id=crypto.randomUUID();try{localStorage.setItem('mtc-browser-v1',JSON.stringify({id,until:now+2592000000}))}catch{}return id
+}
+async function post(path,body){
+ const headers={'Content-Type':'application/json',apikey:key};if(token)headers.Authorization='Bearer '+token;
+ const res=await fetch(host+path,{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',headers,body:JSON.stringify(body),signal:AbortSignal.timeout(18000)});
+ const data=await res.json();if(locked)throw Error('Locked');if(!res.ok)throw Error(data.message||'Unavailable');return data
+}
+form.addEventListener('invalid',e=>{const part=e.target.closest('details');if(part)part.open=true},true);
+form.onsubmit=async e=>{
+ e.preventDefault();if(enter.disabled)return;
+ const details=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim().replace(/\s+/gu,' ')]));
+ for(const k of ['name','city'])if(!/[\p{L}\p{N}]/u.test(details[k])){error.textContent='Please enter your '+k+'.';form.elements.namedItem(k).focus();return}
+ enter.disabled=admin.disabled=true;enter.textContent='Opening the lab…';error.textContent='';
+ try{device??=browserId();visitId??=crypto.randomUUID();
+ const ok=await post('/rest/v1/rpc/mtc_checkin',{details:{...details,consent:'yes',browser:device,visit:visitId}});
+ if(ok!==true)throw Error();form.reset();modal.close();shell.inert=false;el('search').focus({preventScroll:true})
+ }catch(e){error.textContent=e.message==='Please retry later'?'Too many visits. Please try again in one minute.':'Unable to save your introduction. Check your connection and try again.'}
+ finally{enter.disabled=admin.disabled=false;enter.textContent='Enter the lab →'}
+};
+admin.disabled=true;
+document.addEventListener('DOMContentLoaded',()=>{
+ const owner=[...el('nav').querySelectorAll('button')].find(b=>b.textContent.includes('Admin login'));
+ if(owner){admin.disabled=false;admin.onclick=()=>{owner.click();const box=document.querySelector('dialog[open]:not(#welcome)');if(box){const p=box.querySelector('p');if(p)p.textContent='Only the lab owner can view visitor reports. Sign in and verify with your authenticator.'}}}
+ if(code)handleOwner();
+});
+function item(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
+function reset(){locked=true;clearTimeout(clock);modal.replaceChildren();if(token)fetch(host+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token},keepalive:true}).catch(()=>{});token='';location.replace(location.pathname)}
+let panel;
+function action(parent,title,fn){const b=item(parent,'button',title);b.type='button';b.onclick=async()=>{b.disabled=true;try{await fn()}catch{if(!locked)item(parent,'p','Request failed. Check your code or try signing in again.')}finally{b.disabled=false}};return b}
+async function handleOwner(){
+ let saved;try{saved=JSON.parse(sessionStorage.getItem('owner-pkce'));sessionStorage.removeItem('owner-pkce')}catch{}
+ if(!saved?.verifier||saved.until<=Date.now()){error.textContent='Admin session expired. Sign in again.';return}
+ modal.replaceChildren();modal.setAttribute('aria-label','Owner dashboard');modal.removeAttribute('aria-labelledby');action(modal,'Close & lock',reset);panel=item(modal,'div','Checking owner access…');clock=setTimeout(reset,300000);window.addEventListener('pagehide',()=>{locked=true;token='';modal.replaceChildren()});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
+ try{
+ const session=await post('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:saved.verifier});token=session.access_token;
+ try{const rows=await post('/rest/v1/rpc/mtc_owner_notes',{});return await dashboard(rows)}catch(e){if(e.message!=='Owner MFA required')throw e}
+ panel.replaceChildren();item(panel,'h2','Owner verification');const factor=session.user.factors?.find(f=>f.factor_type==='totp'&&f.status==='verified');
+ function prompt(id){const input=item(panel,'input','');input.inputMode='numeric';input.maxLength=6;input.placeholder='Six-digit authenticator code';input.autocomplete='one-time-code';input.focus();
+ action(panel,'Unlock reports',async()=>{if(!/^\d{6}$/.test(input.value))throw Error();const path='/auth/v1/factors/'+encodeURIComponent(id);const challenge=await post(path+'/challenge',{});const a=await post(path+'/verify',{challenge_id:challenge.id,code:input.value});token=a.access_token;input.value='';await dashboard(await post('/rest/v1/rpc/mtc_owner_notes',{}))})}
+ if(factor)prompt(factor.id);else action(panel,'Set up authenticator',async()=>{const f=await post('/auth/v1/factors',{factor_type:'totp',friendly_name:'MTC owner '+Date.now(),issuer:'UdayBathoju MTC'});panel.replaceChildren();item(panel,'p','Scan privately with your authenticator app.');const img=item(panel,'img','');img.width=220;img.alt='Private authenticator setup';img.src=f.totp.qr_code.startsWith('data:image/svg+xml')?f.totp.qr_code:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(f.totp.qr_code);prompt(f.id)})
+ }catch{panel.textContent='Owner access denied or unavailable. Close and sign in again with the owner account.'}
+}
+async function dashboard(rows){
+ modal.classList.add('wide');panel.replaceChildren();item(panel,'h1','Visitor overview');item(panel,'p','Visits are accepted introductions. A random browser ID estimates repeat use. Locations are self-reported. Reports lock after five minutes.');
+ const period=item(panel,'select','');period.setAttribute('aria-label','Reporting period');for(const d of [1,7,30])item(period,'option',d===1?'Last 24 hours':'Last '+d+' days').value=d;period.value=30;
+ const metrics=item(panel,'div','');metrics.className='metrics';const tabs=item(panel,'div','');tabs.className='tabs';const holder=item(panel,'div','');const foot=item(panel,'p','');let tab='Cities',request=0,report;
+ const formats={Cities:['cities',['City','Country','Browsers','Visits'],['town','nation','browsers','visits']],Countries:['countries',['Country','Browsers','Visits'],['nation','browsers','visits']],Daily:['daily',['Day (IST)','Browsers','Visits'],['day','browsers','visits']],Directory:['notes',['Visit time','Name','City','Country','Email','Organization','Job title'],['submitted','name','city','country','email','organization','designation']]};
+ for(const label of Object.keys(formats))action(tabs,label,()=>{tab=label;paint()});
+ function paint(){if(!report)return;for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===tab));
+ const [key,headers,fields]=formats[tab];const values=key==='notes'?rows.filter(r=>Date.parse(r.submitted)>=Date.now()-Number(period.value)*86400000):report[key]||[];
+ holder.replaceChildren();holder.className='scrollbox';foot.textContent=key==='notes'?'Newest 1,000 introductions within the selected period, including earlier profiles. Times are local to your browser.':'Location reports count each browser once per location. A browser can appear in several locations. Counts begin when required introductions launch.';
+ if(!values.length){item(holder,'p','No visits in this period.');return}
+ const table=item(holder,'table',''),head=table.createTHead().insertRow(),body=table.createTBody();for(const h of headers)item(head,'th',h);
+ for(const row of values){const tr=body.insertRow();for(const field of fields){const cell=tr.insertCell();cell.textContent=field==='submitted'?new Date(row[field]).toLocaleString():row[field]||'—';if(field==='visits'){const bar=item(cell,'progress','');bar.max=report.visits||1;bar.value=row.visits;bar.setAttribute('aria-label','Share of visits')}}}
+ }
+ async function load(){const id=++request;report=null;holder.textContent='Loading…';metrics.replaceChildren();foot.textContent='';try{const data=await post('/rest/v1/rpc/mtc_visit_report',{period_days:Number(period.value)});if(id!==request||locked)return;report=data;for(const [label,v] of [['Visits',data.visits],['Distinct browsers',data.browsers],['Returning browsers',data.returning],['City groups',data.cities?.length||0]])item(item(metrics,'div',label),'strong',Number(v).toLocaleString());paint()}catch{if(id===request)holder.textContent='Could not load reports. Select a period to retry.'}}
+ period.onchange=load;await load()
+}
+})();
+</script><script type="module" src="./studio.js"></script></body></html>
