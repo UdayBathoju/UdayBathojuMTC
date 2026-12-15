@@ -1,3 +1,13 @@
+// No UI is mounted on import. The existing owner-only RPC enforces account and MFA.
+export async function checkOwner(access){
+ if(typeof access!=='string'||!access)throw Error('Owner authorization required');
+ const res=await fetch('https://opudqawivifitmmlquwf.supabase.co/rest/v1/rpc/mtc_session_rows',{method:'POST',credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(18000),headers:{'Content-Type':'application/json',apikey:'sb_publishable_g9zv7fDR31dxmp7N4dkJNQ_cnVguUZy',Authorization:'Bearer '+access},body:'{}'});
+ if(!res.ok||!Array.isArray(await res.json()))throw Error('Owner authorization required')
+}
+export async function createOwnerConsole(access,active,lock){
+ await checkOwner(access);
+ access=null;
+ if(!active())throw Error('Owner session ended');
 const by=id=>document.getElementById(id)
 const host=document.createElement('div')
 document.body.append(host)
@@ -9,7 +19,7 @@ small{display:block;font-weight:700;font-size:10px;letter-spacing:1.5px;text-tra
 @media(max-width:1140px){.split,.grid{grid-template-columns:1fr 1fr}.split{grid-template-columns:1fr}}
 @media(max-width:780px){dialog[open]{display:block}main{height:100%}aside{display:none;position:absolute;inset:0 auto 0 0;width:260px;z-index:2;box-shadow:0 0 0 100vw #06182a66}aside.open{display:block}#menu{display:block}.grid{gap:8px}.metric,section{padding:13px}.metric svg{display:none}header{font-size:12px}article{padding-top:15px}.logo{cursor:pointer}}
 #agentForm label{display:grid;gap:5px;margin:14px 0}input,select{min-width:0;max-width:100%;cursor:auto}section button{margin:5px 3px}#msg{margin-top:10px;color:#21667b;overflow-wrap:anywhere}.quick{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px;margin:18px 0}.quick button{text-align:left;display:grid;gap:8px;background:#0f314b;color:white;border:0;padding:20px;font-size:16px}.quick button:hover{background:#145468}.quick svg{color:#6af4d6;width:26px;height:26px}.quick p{color:#b4d6eb;font-size:12px}nav button{overflow-wrap:anywhere}
-</style><dialog aria-label="Enterprise workspace"><aside><div class="logo"></div><input type="search" id="filter" placeholder="Find a module   Ctrl K" aria-label="Find a module"><nav></nav></aside><main><header><div class="row"><button id="menu" aria-label="Menu">☰</button><b>UdayBathoju MTC</b><span class="tag">Enterprise</span></div><div class="row"><button id="lab">All tools</button><button id="out">Sign out</button></div></header><article></article></main></dialog>`
+</style><dialog aria-label="Enterprise workspace"><aside><div class="logo"></div><input type="search" id="filter" placeholder="Find a module   Ctrl K" aria-label="Find a module"><nav></nav></aside><main><header><div class="row"><button id="menu" aria-label="Menu">☰</button><b>UdayBathoju MTC</b><span class="tag">Enterprise</span></div><div class="row"><button id="lab">All tools</button><button id="out">Close & lock</button></div></header><article></article></main></dialog>`
 const q=s=>root.querySelector(s),box=q('dialog'),page=q('article')
 const paths=['M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z','M12 2l9 4v6q-1 7-9 10Q4 19 3 12V6zM8 12l3 3 5-6','M3 12a9 9 0 1 0 3-7L3 8m0-6v6h6m3 0v5l3 2','M9 2h6v6H9zM2 16h6v6H2zM16 16h6v6h-6zM12 8v4H5v4m7-4h7v4','M17 10a7 7 0 1 1-14 0 7 7 0 1 1 14 0M15 15l6 6','M3 7l9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5','M12 2v5M4 7h16v13H4zM8 12v2m8-2v2M1 11v5m22-5v5','M12 2l3 7 7 3-7 3-3 7-3-7-7-3 7-3z','M3 5h18M3 12h18M3 19h18M7 3v4m10 3v4M9 17v4']
 const icon=i=>'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round"><path d="'+paths[i]+'"/></svg>'
@@ -62,6 +72,7 @@ catch(e){q('#msg').textContent=e.message}
 finally{working=false}
 }
 root.addEventListener('submit',e=>{
+if(!active()){e.preventDefault();return lock()}
 if(e.target.id!=='agentForm')return
 e.preventDefault()
 const f=new FormData(e.target),name=f.get('agent').trim(),owner=f.get('owner').trim(),scope=f.get('scope')
@@ -119,10 +130,11 @@ box.close();el.click()
 }
 function record(s){log.unshift(new Date().toLocaleTimeString()+' · '+s)}
 root.addEventListener('click',e=>{
+if(!active())return lock();
 if(e.target.closest('#menu')){q('aside').classList.toggle('open');return}
 if(e.target.closest('main,.logo'))q('aside').classList.remove('open')
 if(e.target.closest('#lab'))return box.close()
-if(e.target.closest('#out')){box.close();by('exit').click();return}
+if(e.target.closest('#out'))return lock()
 let b=e.target.closest('[data-id]');if(!b)return
 let v=b.dataset.id
 if(working)return
@@ -133,11 +145,8 @@ render()
 })
 q('#filter').oninput=nav
 window.addEventListener('keydown',e=>{if(box.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();e.stopImmediatePropagation();q('aside').classList.add('open');q('#filter').focus()}},true)
-function show(){if(by('shell').inert||!document.body.classList.contains('labAuthorized')||box.open)return;render();box.showModal()}
-const entry=document.createElement('button')
-entry.type='button';entry.textContent='Enterprise workspace';entry.onclick=show
-by('search').before(entry)
-document.addEventListener('mtc-authorized',show)
+function show(){if(!active())return lock();if(by('shell').inert||!document.body.classList.contains('labAuthorized')||box.open)return;render();box.showModal()}
 document.addEventListener('mtc-inventory',()=>{if(box.open&&!working&&[0,1,2,10].includes(current))render()})
 document.addEventListener('close',e=>{if(e.target.id==='caStudio'&&box.open)render()},true)
-show()
+return {show,destroy(){if(box.open)box.close();agents.length=0;log.length=0;host.remove()}}
+}
