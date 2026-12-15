@@ -21,18 +21,54 @@
 body:has(#welcome[open]){overflow:hidden}#shell[inert]{filter:blur(7px);pointer-events:none;user-select:none}
 #welcome{width:min(92vw,528px);max-height:92dvh;overflow:auto;background:radial-gradient(ellipse at top right,#153d4b,transparent 54%),#0c192e;color:#effaff;border:1px solid #365064;border-radius:24px;padding:clamp(20px,4vw,38px);box-shadow:0 25px 110px #0009;color-scheme:dark}
 #welcome::backdrop{background:#040e20a6;backdrop-filter:blur(3px)}#welcome h1{font-size:clamp(27px,4vw,36px);letter-spacing:-.04em;line-height:1.12;margin:18px 0 10px;color:white}#welcome p{color:#bdcde0;line-height:1.55;margin:8px 0 18px}#welcome small{color:#70f5d8;letter-spacing:.13em}#welcome label{display:block;color:#e2efff;margin:12px 0;font-size:14px}#welcome input,#welcome select{background:#081326;border:1px solid #354e68;color:white;padding:12px;margin-top:6px;width:100%}#welcome input:focus{border-color:#63e6cc}#welcome summary{color:#79dcca;cursor:pointer;font-size:14px}#welcome details{padding:6px 0 12px}#welcome .policy{font-size:13px;margin:10px 0 18px}#welcome button{background:#122b42;color:white;margin:4px 0}#welcome button.primary{background:#77f3d0;color:#072339;width:100%;font-weight:750}#welcome #adminEntry{background:transparent;color:#a9c5db;display:block;margin:8px auto 0;border:none;font-size:13px}#welcome #entryError{color:#ffbf9e;margin:8px 0}#welcome.wide{width:min(96vw,1140px)}#welcome .metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:12px}#welcome .metrics div{padding:16px;border-radius:14px;background:#142d46;color:#bfd4ed}#welcome .metrics strong{display:block;font-size:28px;color:#75f2cd}#welcome .scrollbox{overflow:auto;max-height:42vh}#welcome table{width:100%;white-space:nowrap;color:white}#welcome th{position:sticky;top:0;background:#18344a;color:#c2f8ee;text-align:left}#welcome td,#welcome th{padding:11px}#welcome button[aria-pressed=true]{color:#052333;background:#79f4d2}#welcome .tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}#welcome progress{accent-color:#59e2c8;width:96px;margin-left:12px}#welcome img{background:white;padding:10px;display:block;margin:auto}
-</style></head><body>
-<div id="gate"></div><div id="shell" hidden><aside class="side" id="nav"></aside><main><header><div class="row"><button id="menuToggle" aria-label="Navigation">☰</button><b id="crumb"></b></div><div class="row"><a href="./live-cbom/" style="padding:8px 11px;font-size:13px">Live CBOM Discovery</a><button id="search">Search · Ctrl K</button><select aria-label="Detail" id="mode"><option>Beginner</option><option>Advanced</option><option>Research</option></select><button id="theme">Light</button><button id="exit">Reset</button><button id="introduceBtn">Introduce yourself</button></div></header><div id="page"></div></main></div>
-<dialog id="introduce"></dialog><dialog id="palette"><div class="between"><h2>Find a tool</h2><button id="close">Close</button></div><input id="quick" placeholder="Search by task or algorithm" aria-label="Search tools"><div id="hits"></div></dialog><div role="alert" id="notice"></div><dialog id="welcome" aria-labelledby="introTitle"><form id="visitForm" method="post"><small>UDAYBATHOJU MTC</small><h1 id="introTitle">Introduce yourself</h1><p>Enter your name and city to open the Merkle Trust Lab. No account needed.</p>
-<label>Name <input name="name" autocomplete="name" required maxlength="100" autofocus placeholder="Your name"></label>
-<label>City <input name="city" autocomplete="address-level2" required maxlength="100" placeholder="Your city"></label>
-<details><summary>More details · optional</summary><label>Country<input name="country" maxlength="100" autocomplete="country-name"></label><label>Email<input type="email" name="email" maxlength="160" autocomplete="email"></label><label>Organization<input name="organization" maxlength="120" autocomplete="organization"></label><label>Job title<input name="designation" maxlength="120" autocomplete="organization-title"></label></details>
-<p class="policy">By entering, you share these details, the visit time and a random browser ID with Uday Bathoju for private visitor reporting. Records are scheduled for deletion after 30 days. The browser ID expires after 30 days. Location comes from your entries.</p>
-<div id="entryError" role="alert"></div><button class="primary" id="enterLab" type="submit">Enter the lab →</button><button type="button" id="adminEntry">Admin login</button></form></dialog><script>
+
+/* Workbench */
+body{--bg:#090c19;--card:#111728;--line:#28324a;--muted:#acb8d4;--a:#71efd9;--text:#f3f6ff;font-family:Inter,"Segoe UI",system-ui,sans-serif}
+main{background:radial-gradient(ellipse 70% 45% at 97% 0%,#7061ff19,transparent),var(--bg)}
+header{background:color-mix(in srgb,var(--bg) 86%,transparent);backdrop-filter:blur(20px)}
+header select#mode{width:auto}#exit{color:var(--text);border-radius:24px}#nav{background:color-mix(in srgb,var(--bg),var(--card) 48%)}#nav .brand{font-size:17px}
+#nav button{font-weight:550;font-size:13.5px;border-radius:12px;padding:9px 10px;transition:all .18s}
+#nav button i{color:var(--accent,var(--a))}#nav button:is(.active,:hover,:focus-visible){color:var(--text);border-color:color-mix(in srgb,var(--accent,var(--a)) 34%,transparent);background:linear-gradient(95deg,color-mix(in srgb,var(--accent,var(--a)) 18%,transparent),transparent)}
+#page{padding:clamp(20px,3vw,56px)}#page>small{color:var(--accent,var(--a))}#page section{border-radius:20px}#page section h2{letter-spacing:-.035em}#page button.primary{background:var(--accent,var(--a));color:#090e1d}
+#page:has(.portals)>:is(h1,small){display:none}.introTop{margin:0 0 24px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:end;gap:16px}
+.introTop h1{font-size:clamp(34px,3.4vw,62px);letter-spacing:-.055em;margin:10px 0}.introTop p{margin:0}.introTop span{font:600 12px monospace;border-radius:24px;padding:8px 15px;color:var(--muted);border:1px solid var(--line)}
+.portals{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(12px,1.3vw,26px)}
+#page .portal{--ink:var(--accent);position:relative;isolation:isolate;overflow:hidden;display:flex;flex-direction:column;align-items:start;text-align:left;color:#f9fbff;white-space:normal;line-height:1.35;min-width:0;border:1px solid color-mix(in srgb,var(--ink) 28%,#152340);background:radial-gradient(ellipse at 85% 0%,color-mix(in srgb,var(--ink) 19%,transparent),transparent 73%),linear-gradient(145deg,#151e36,#0f1729);border-radius:22px;padding:clamp(19px,1.65vw,32px);transition:transform .24s,border-color .25s,box-shadow .25s}
+#page .portal:is(:hover,:focus-visible){border-color:var(--ink);transform:translateY(-4px);box-shadow:0 12px 32px color-mix(in srgb,var(--ink) 13%,transparent);outline:none}
+.portal::after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(113deg,transparent 30%,#ffffff0f,transparent 70%);transform:translateX(-100%)}
+.portal .eyebrow,.portal .jump{color:var(--ink);display:flex;align-items:center;gap:8px}.portal .eyebrow{font-size:11px;letter-spacing:.12em}
+.portal strong{font-size:clamp(20px,1.55vw,32px);letter-spacing:-.035em;margin:14px 0 8px;font-weight:680}.portal .desc{color:#c2cfe5;font-weight:400;font-size:14px;line-height:1.55;margin-bottom:22px;max-width:48ch}
+.portal .jump{font-size:13px;margin-top:auto;width:100%;justify-content:space-between}.jump b{font-size:21px}.portal svg{height:clamp(108px,9.8vw,168px);width:100%;margin:14px 0 0;color:var(--ink);filter:drop-shadow(0 0 8px color-mix(in srgb,var(--ink) 33%,transparent))}
+.portal .mark{width:9px;height:9px;border-radius:50%;background:var(--ink);box-shadow:0 0 12px var(--ink)}
+.portals.more{grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr))}#page .more .portal{border-radius:16px;padding:20px}.more .portal strong{font-size:19px}.more .desc{margin-bottom:10px}
+#page .collection{margin:36px 0 18px;font-size:23px;letter-spacing:-.04em}.light #nav i,.light #page>small{color:#334575}.light #page button.primary{color:#091a2d}
+#welcome:not(.wide){background:radial-gradient(ellipse at top right,#49347780,transparent 58%),linear-gradient(135deg,#13233b,#0d1226);border-color:#53618a;box-shadow:0 30px 120px #0009;width:min(94vw,550px)}
+#welcome::backdrop{background:#060a18a1;backdrop-filter:blur(8px)}#welcome .signature{color:#8ff1dd;display:flex;align-items:center;gap:12px;font:650 12px monospace;text-transform:uppercase;letter-spacing:2px}
+.signature b{display:grid;place-items:center;width:42px;height:42px;background:linear-gradient(145deg,#84ffdc,#8d9aff);border-radius:15px;color:#0a1630;font:800 22px system-ui}#welcome #introTitle{font-size:clamp(32px,4vw,44px);letter-spacing:-.055em}#introTitle em{color:#86f4dd}
+#welcome .fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}#welcome .fields label{margin:0;min-width:0}#welcome .fields input,#welcome .fields select{height:49px}
+#welcome #enterLab{background:linear-gradient(112deg,#79f0db,#99caff);padding:14px;border:none;border-radius:13px;font-size:16px}#welcome details{background:none;border:0;border-bottom:1px solid #ffffff24;padding:0 0 15px}#welcome .policy{margin:10px 0;font-size:12px}
+#livePanel{padding:0;width:min(96vw,1400px);max-height:95dvh;overflow:hidden}#livePanel iframe{display:block;border:0;width:100%;height:calc(92dvh - 64px)}#livePanel .between{padding:10px 18px}
+@media(prefers-reduced-motion:no-preference){.portal:nth-child(-n+3)::after{animation:glide 9s ease-in-out var(--delay) infinite}.portal .pulse{animation:pulse 3s ease-in-out infinite}.portal .trail{stroke-dasharray:9 11;animation:trace 4s linear infinite}.portals,.introTop,#welcome[open]{animation:rise .43s ease-out both}@keyframes glide{0%,74%{transform:translateX(-105%)}100%{transform:translateX(110%)}}@keyframes rise{from{opacity:0;transform:translateY(8px)}}@keyframes trace{to{stroke-dashoffset:-80}}@keyframes pulse{50%{opacity:.45}}}
+@media(max-width:830px){.portals{grid-template-columns:1fr}.portal svg{height:105px}.introTop span{display:none}#page{padding:16px}header .row{gap:6px}header .row:last-child{flex:1;justify-content:flex-end}}
+@media(max-width:530px){#welcome .fields{grid-template-columns:1fr}#welcome .fields label{margin:1px 0}#welcome:not(.wide){padding:20px}header #search{font-size:12px}header #crumb{display:none}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+#welcome #introTitle{font-style:normal}#welcome select{width:100%;margin-top:6px;background:#111e34;color:white}#welcome .fields input{min-width:0}#welcome #enterLab{color:#0b2133}#page .portal .mark{display:inline-block}#page .portal svg{max-width:none}#livePanel::backdrop{background:#060919b0;backdrop-filter:blur(6px)}#livePanel{max-width:96vw}#welcome .tabs{flex-wrap:wrap}header .row{flex-wrap:wrap}body.light #page button.primary{background:#91e4dd}</style></head><body>
+<div id="gate"></div><div id="shell" hidden><aside class="side" id="nav"></aside><main><header><div class="row"><button id="menuToggle" aria-label="Navigation">☰</button><b id="crumb"></b></div><div class="row"><a href="./live-cbom/" style="padding:8px 11px;font-size:13px">Live CBOM Discovery</a><button id="search">Search · Ctrl K</button><select aria-label="Detail" id="mode"><option>Beginner</option><option>Advanced</option><option>Research</option></select><button id="theme">Light</button><button id="exit">Log out</button><button id="introduceBtn">Introduce yourself</button></div></header><div id="page"></div></main></div>
+<dialog id="introduce"></dialog><dialog id="palette"><div class="between"><h2>Find a tool</h2><button id="close">Close</button></div><input id="quick" placeholder="Search by task or algorithm" aria-label="Search tools"><div id="hits"></div></dialog><div role="alert" id="notice"></div><dialog id="welcome" aria-labelledby="introTitle"><form id="visitForm" method="post"><div class="signature"><b>U</b> UdayBathoju MTC</div><h1 id="introTitle">Hi, I’m <em>Uday.</em></h1><p>Welcome to my digital trust lab. Introduce yourself to explore Merkle certificates, see how TLS works and discover where cryptography is used.</p>
+<div class="fields"><label>Name<input name="name" autocomplete="name" required maxlength="100" autofocus placeholder="Your name"></label><label>Country<select required name="country" autocomplete="country-name"><option value="">Select country</option></select></label></div>
+<details><summary>More details · optional</summary><label>City<input name="city" autocomplete="address-level2" maxlength="100"></label><label>Email<input type="email" name="email" maxlength="160" autocomplete="email"></label><label>Organization<input name="organization" maxlength="120" autocomplete="organization"></label><label>Job title<input name="designation" maxlength="120" autocomplete="organization-title"></label></details>
+<p class="policy">When you enter, Uday Bathoju receives your details, a random browser ID, entry and exit times, last activity and estimated visit duration for private visitor reports. Records and the browser ID expire after 30 days. Location comes from your entries.</p>
+<div id="entryError" role="alert"></div><button class="primary" id="enterLab" type="submit">Explore the lab →</button><button type="button" id="adminEntry">Admin login</button></form></dialog><script>
 (()=>{
 const el=id=>document.getElementById(id),shell=el('shell'),modal=el('welcome'),form=el('visitForm'),error=el('entryError'),enter=el('enterLab'),admin=el('adminEntry');
 const host='https://opudqawivifitmmlquwf.supabase.co',key='sb_publishable_g9zv7fDR31dxmp7N4dkJNQ_cnVguUZy';
 let token='',locked=false,visitId,device,clock;
+const country=form.elements.namedItem('country');
+try{
+ const names=new Intl.DisplayNames(['en'],{type:'region'});
+ const codes='AD AE AF AG AI AL AM AO AQ AR AS AT AU AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BV BW BY BZ CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR GA GB GD GE GF GG GH GI GL GM GN GP GQ GR GS GT GU GW GY HK HM HN HR HT HU ID IE IL IM IN IO IQ IR IS IT JE JM JO JP KE KG KH KI KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW MX MY MZ NA NC NE NF NG NI NL NO NP NR NU NZ OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC SD SE SG SH SI SJ SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TF TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG UM US UY UZ VA VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW';
+ codes.split(' ').map(c=>names.of(c)).sort((a,b)=>a.localeCompare(b,'en')).forEach(n=>country.add(new Option(n,n)))
+}catch{const f=document.createElement('input');Object.assign(f,{required:true,name:'country',maxLength:100,autocomplete:'country-name'});country.replaceWith(f)}
 shell.inert=true;modal.oncancel=e=>e.preventDefault();modal.showModal();
 window.addEventListener('keydown',e=>{if(modal.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.stopImmediatePropagation();e.preventDefault()}},true);
 const code=new URLSearchParams(location.search).get('code');
@@ -50,20 +86,92 @@ form.addEventListener('invalid',e=>{const part=e.target.closest('details');if(pa
 form.onsubmit=async e=>{
  e.preventDefault();if(enter.disabled)return;
  const details=Object.fromEntries([...new FormData(form)].map(([k,v])=>[k,v.trim().replace(/\s+/gu,' ')]));
- for(const k of ['name','city'])if(!/[\p{L}\p{N}]/u.test(details[k])){error.textContent='Please enter your '+k+'.';form.elements.namedItem(k).focus();return}
+ for(const k of ['name','country'])if(!/[\p{L}\p{N}]/u.test(details[k])){error.textContent='Please enter your '+k+'.';form.elements.namedItem(k).focus();return}
  enter.disabled=admin.disabled=true;enter.textContent='Opening the lab…';error.textContent='';
  try{device??=browserId();visitId??=crypto.randomUUID();
- const ok=await post('/rest/v1/rpc/mtc_checkin',{details:{...details,consent:'yes',browser:device,visit:visitId}});
- if(ok!==true)throw Error();form.reset();modal.close();shell.inert=false;el('search').focus({preventScroll:true})
+ const ok=await post('/rest/v1/rpc/mtc_enter_lab',{details:{...details,consent:'yes',browser:device,visit:visitId}});
+ if(ok!==true)throw Error();startVisit();form.reset();modal.close();shell.inert=false;el('search').focus({preventScroll:true})
  }catch(e){error.textContent=e.message==='Please retry later'?'Too many visits. Please try again in one minute.':'Unable to save your introduction. Check your connection and try again.'}
- finally{enter.disabled=admin.disabled=false;enter.textContent='Enter the lab →'}
+ finally{enter.disabled=admin.disabled=false;enter.textContent='Explore the lab →'}
 };
 admin.disabled=true;
-document.addEventListener('DOMContentLoaded',()=>{
+document.addEventListener('DOMContentLoaded',()=>{setupLaunch();
  const owner=[...el('nav').querySelectorAll('button')].find(b=>b.textContent.includes('Admin login'));
  if(owner){admin.disabled=false;admin.onclick=()=>{owner.click();const box=document.querySelector('dialog[open]:not(#welcome)');if(box){const p=box.querySelector('p');if(p)p.textContent='Only the lab owner can view visitor reports. Sign in and verify with your authenticator.'}}}
  if(code)handleOwner();
 });
+let ticker,activeVisit=false,closing=false;
+function signal(kind){
+ if(!activeVisit)return;
+ return fetch(host+'/rest/v1/rpc/mtc_visit_signal',{method:'POST',headers:{apikey:key,'Content-Type':'application/json'},body:JSON.stringify({v:visitId,b:device,kind}),credentials:'omit',referrerPolicy:'no-referrer',keepalive:true}).catch(()=>null)
+}
+function startVisit(){
+ activeVisit=true;
+ ticker=setInterval(()=>{if(!document.hidden)signal('seen')},45000)
+}
+document.addEventListener('visibilitychange',()=>{if(!closing)signal('seen')});
+window.addEventListener('pagehide',e=>{if(!closing&&activeVisit){signal(e.persisted?'seen':'left');if(!e.persisted)activeVisit=false}});
+window.addEventListener('pageshow',e=>{if(e.persisted)signal('seen')});
+document.addEventListener('click',async e=>{
+ if(!e.target.closest('#exit')||!activeVisit)return;
+ e.preventDefault();e.stopImmediatePropagation();if(closing)return;
+ closing=true;clearInterval(ticker);shell.inert=true;el('exit').textContent='Leaving…';
+ await Promise.race([signal('logout'),new Promise(r=>setTimeout(r,2100))]);activeVisit=false;location.replace(location.pathname)
+},true);
+function setupLaunch(){
+ const page=el('page'),nav=el('nav'),link=document.querySelector('header a[href="./live-cbom/"]');
+ const list=[
+ [1,'72f5cf','ISSUE','Uday’s Merkle Tree CA','Create a batch of test certificates. Follow one website from its leaf to the signed tree.','Explore the CA'],
+ ['live','bba1ff','DISCOVER','Live CBOM Discovery','Find cryptography in an authorized environment and map the results in a cryptographic bill of materials.','Open discovery'],
+ [6,'73ceff','ANALYZE','TLS Analyzer','Review TLS evidence for protocol versions and cipher suites. See which choices deserve a closer look.','Analyze TLS'],
+ [2,'7ce4bb','VERIFY','Trust Verification','Check a proof and see what changes when a leaf is altered.'],
+ [3,'ffbd80','KEYS','Key Management Lab','Explore key pairs and compare their roles in digital trust.'],
+ [4,'96c4ff','IDENTITY','Certificate Lab','Inspect certificate details and the identity they describe.'],
+ [5,'ff9cbc','AUTOMATION','ACME Playground','Follow a simulated certificate order from challenge to issuance.'],
+ [7,'b5a2ff','INVENTORY','CBOM Discovery','Identify cryptographic assets from local evidence.'],
+ [8,'6be2ed','INSPECT','CBOM Explorer','Explore an inventory and trace its cryptographic components.'],
+ [9,'ffce75','PLAN','PQC Readiness','Review where a move to post-quantum cryptography could start.'],
+ [10,'ff95ca','SIMULATE','Crypto Simulator','Step through cryptographic operations and see how they fit together.'],
+ [14,'98ecab','COMPARE','MTC vs PKI','Compare signature and proof sizes as a batch grows.'],
+ [11,'a9abff','RESEARCH','MTC Intelligence','Explore the design choices behind Merkle certificates.'],
+ [12,'8cd8ff','GUIDES','Learning Center','Get familiar with keys, hashes and certificate trust.'],
+ [13,'f4ab87','PERSONAL','My Workspace','Return to your local lab activity and manage your workspace.']];
+ const art=[
+ '<path d="M150 15V37H84V61M150 37H216V61M84 61V82H43V104M84 82H125V104M216 61V82H175V104M216 82H257V104"/><path class="trail" stroke="white" d="M43 104V82H84V37H150V15"/>'+[[150,15],[84,61],[216,61],[43,104],[125,104],[175,104],[257,104]].map(([x,y],i)=>'<rect x="'+(x-13)+'" y="'+(y-10)+'" width="26" height="20" rx="6" fill="'+(i===0?'currentColor':'#142c38')+'"/>').join(''),
+ '<circle cx="150" cy="60" r="54" opacity=".35"/><circle class="trail" cx="150" cy="60" r="39"/><path d="M41 31H90L150 60L208 90H257M51 94H89L150 60L212 28H246" opacity=".7"/><circle cx="150" cy="60" r="17" fill="#2f2354"/><g fill="currentColor" class="pulse"><circle cx="150" cy="60" r="6"/><circle cx="41" cy="31" r="6"/><circle cx="51" cy="94" r="6"/><circle cx="257" cy="90" r="6"/><circle cx="246" cy="28" r="6"/></g>',
+ '<path class="trail" d="M20 38H83L109 61H193L217 38H280M20 88H85L110 69H190L215 88H280"/><path stroke-width="5" d="M130 50V35a20 20 0 0 1 40 0V50"/><rect x="116" y="47" width="68" height="55" rx="13" fill="#152942"/><path class="pulse" stroke-width="5" d="M137 74l9 9 18-20"/><path d="M11 51H63M237 51H289M11 75H63M237 75H289" opacity=".45"/>'];
+ function card([id,tint,group,title,desc,verb],i){
+ return '<button type="button" class="portal" '+(id==='live'?'data-live':'data-go="'+id+'"')+' style="--accent:#'+tint+';--delay:'+i*1.4+'s"><span class="eyebrow"><i class="mark"></i>'+group+'</span>'+(verb?'<svg aria-hidden="true" viewBox="0 0 300 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</svg>':'')+'<strong>'+title+'</strong><span class="desc">'+desc+'</span><span class="jump">'+(verb||'Open console')+'<b>↗</b></span></button>'
+ }
+ const panel=document.createElement('dialog');panel.id='livePanel';panel.setAttribute('aria-label','Live CBOM Discovery');
+ panel.innerHTML='<div class="between"><b>Live CBOM Discovery</b><button>Back to lab ×</button></div>';document.body.append(panel);
+ panel.querySelector('button').onclick=()=>panel.close();
+ function openLive(e){
+ e.preventDefault();if(modal.open)return;
+ if(!panel.querySelector('iframe')){
+ const frame=document.createElement('iframe');frame.title='Live CBOM Discovery';frame.src='./live-cbom/';
+ frame.onload=()=>{const back=frame.contentDocument?.querySelector('a[href="../"]');if(back)back.onclick=ev=>{ev.preventDefault();panel.close()}};
+ panel.append(frame)
+ }
+ panel.showModal()
+ }
+ if(link)link.onclick=openLive;
+ page.addEventListener('click',e=>{if(e.target.closest('[data-live]'))openLive(e)});
+ function tint(id){return '#'+(list.find(x=>x[0]===Number(id))?.[1]||'79f1da')}
+ nav.querySelectorAll('button[data-go]').forEach(b=>b.style.setProperty('--accent',tint(b.dataset.go)));
+ function refresh(){
+ const view=el('view'),selected=nav.querySelector('button.active[data-go]');
+ page.style.setProperty('--accent',tint(selected?.dataset.go));
+ if(!view||view.querySelector('.portals')||(!view.querySelector('.launch,#quickIssue')&&selected?.dataset.go!=='0'&&el('crumb').textContent.trim()!=='Dashboard'))return;
+ const top=document.createElement('div');
+ top.innerHTML='<div class="introTop"><div><small>UDAYBATHOJU   /   TRUST LAB</small><h1>Explore digital trust</h1><p>Build a certificate, trace a connection or discover where cryptography is used.</p></div><span>Guest session</span></div><div class="portals">'+list.slice(0,3).map(card).join('')+'</div>';
+ if(view.querySelector('#canvas'))view.querySelector('.launch')?.remove();else view.replaceChildren();
+ view.prepend(top);
+ view.insertAdjacentHTML('beforeend','<h2 class="collection">More tools</h2><div class="portals more">'+list.slice(3).map(card).join('')+'</div>')
+ }
+ new MutationObserver(refresh).observe(page,{childList:true});refresh()
+}
+
 function item(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
 function reset(){locked=true;clearTimeout(clock);modal.replaceChildren();if(token)fetch(host+'/auth/v1/logout?scope=local',{method:'POST',headers:{apikey:key,Authorization:'Bearer '+token},keepalive:true}).catch(()=>{});token='';location.replace(location.pathname)}
 let panel;
@@ -74,25 +182,25 @@ async function handleOwner(){
  modal.replaceChildren();modal.setAttribute('aria-label','Owner dashboard');modal.removeAttribute('aria-labelledby');action(modal,'Close & lock',reset);panel=item(modal,'div','Checking owner access…');clock=setTimeout(reset,300000);window.addEventListener('pagehide',()=>{locked=true;token='';modal.replaceChildren()});window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()});
  try{
  const session=await post('/auth/v1/token?grant_type=pkce',{auth_code:code,code_verifier:saved.verifier});token=session.access_token;
- try{const rows=await post('/rest/v1/rpc/mtc_owner_notes',{});return await dashboard(rows)}catch(e){if(e.message!=='Owner MFA required')throw e}
+ try{const rows=await post('/rest/v1/rpc/mtc_session_rows',{});return await dashboard(rows)}catch(e){if(e.message!=='Owner MFA required')throw e}
  panel.replaceChildren();item(panel,'h2','Owner verification');const factor=session.user.factors?.find(f=>f.factor_type==='totp'&&f.status==='verified');
  function prompt(id){const input=item(panel,'input','');input.inputMode='numeric';input.maxLength=6;input.placeholder='Six-digit authenticator code';input.autocomplete='one-time-code';input.focus();
- action(panel,'Unlock reports',async()=>{if(!/^\d{6}$/.test(input.value))throw Error();const path='/auth/v1/factors/'+encodeURIComponent(id);const challenge=await post(path+'/challenge',{});const a=await post(path+'/verify',{challenge_id:challenge.id,code:input.value});token=a.access_token;input.value='';await dashboard(await post('/rest/v1/rpc/mtc_owner_notes',{}))})}
+ action(panel,'Unlock reports',async()=>{if(!/^\d{6}$/.test(input.value))throw Error();const path='/auth/v1/factors/'+encodeURIComponent(id);const challenge=await post(path+'/challenge',{});const a=await post(path+'/verify',{challenge_id:challenge.id,code:input.value});token=a.access_token;input.value='';await dashboard(await post('/rest/v1/rpc/mtc_session_rows',{}))})}
  if(factor)prompt(factor.id);else action(panel,'Set up authenticator',async()=>{const f=await post('/auth/v1/factors',{factor_type:'totp',friendly_name:'MTC owner '+Date.now(),issuer:'UdayBathoju MTC'});panel.replaceChildren();item(panel,'p','Scan privately with your authenticator app.');const img=item(panel,'img','');img.width=220;img.alt='Private authenticator setup';img.src=f.totp.qr_code.startsWith('data:image/svg+xml')?f.totp.qr_code:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(f.totp.qr_code);prompt(f.id)})
  }catch{panel.textContent='Owner access denied or unavailable. Close and sign in again with the owner account.'}
 }
 async function dashboard(rows){
  modal.classList.add('wide');panel.replaceChildren();item(panel,'h1','Visitor overview');item(panel,'p','Visits are accepted introductions. A random browser ID estimates repeat use. Locations are self-reported. Reports lock after five minutes.');
  const period=item(panel,'select','');period.setAttribute('aria-label','Reporting period');for(const d of [1,7,30])item(period,'option',d===1?'Last 24 hours':'Last '+d+' days').value=d;period.value=30;
- const metrics=item(panel,'div','');metrics.className='metrics';const tabs=item(panel,'div','');tabs.className='tabs';const holder=item(panel,'div','');const foot=item(panel,'p','');let tab='Cities',request=0,report;
- const formats={Cities:['cities',['City','Country','Browsers','Visits'],['town','nation','browsers','visits']],Countries:['countries',['Country','Browsers','Visits'],['nation','browsers','visits']],Daily:['daily',['Day (IST)','Browsers','Visits'],['day','browsers','visits']],Directory:['notes',['Visit time','Name','City','Country','Email','Organization','Job title'],['submitted','name','city','country','email','organization','designation']]};
+ const metrics=item(panel,'div','');metrics.className='metrics';const tabs=item(panel,'div','');tabs.className='tabs';const holder=item(panel,'div','');const foot=item(panel,'p','');let tab='Sessions',request=0,report;
+ const formats={Sessions:['notes',['Name','Country','Login','Logout','Last seen','Duration','Status'],['name','country','submitted','logout','seen_at','seconds','status']],Cities:['cities',['City','Country','Browsers','Visits'],['town','nation','browsers','visits']],Countries:['countries',['Country','Browsers','Visits'],['nation','browsers','visits']],Daily:['daily',['Day (IST)','Browsers','Visits'],['day','browsers','visits']],Directory:['notes',['Visit time','Name','City','Country','Email','Organization','Job title'],['submitted','name','city','country','email','organization','designation']]};
  for(const label of Object.keys(formats))action(tabs,label,()=>{tab=label;paint()});
  function paint(){if(!report)return;for(const b of tabs.children)b.setAttribute('aria-pressed',String(b.textContent===tab));
  const [key,headers,fields]=formats[tab];const values=key==='notes'?rows.filter(r=>Date.parse(r.submitted)>=Date.now()-Number(period.value)*86400000):report[key]||[];
- holder.replaceChildren();holder.className='scrollbox';foot.textContent=key==='notes'?'Newest 1,000 introductions within the selected period, including earlier profiles. Times are local to your browser.':'Location reports count each browser once per location. A browser can appear in several locations. Counts begin when required introductions launch.';
+ holder.replaceChildren();holder.className='scrollbox';foot.textContent=key==='notes'?'Up to 1,000 recent visits, filtered by date. Login means guest entry. Logout requires the Log out button. Page left includes navigation and refresh. Duration is elapsed time to the last signal, including idle time. All session times are local to your browser.':'Location reports count each browser once per location. A browser can appear in several locations. Counts begin when required introductions launch.';
  if(!values.length){item(holder,'p','No visits in this period.');return}
  const table=item(holder,'table',''),head=table.createTHead().insertRow(),body=table.createTBody();for(const h of headers)item(head,'th',h);
- for(const row of values){const tr=body.insertRow();for(const field of fields){const cell=tr.insertCell();cell.textContent=field==='submitted'?new Date(row[field]).toLocaleString():row[field]||'—';if(field==='visits'){const bar=item(cell,'progress','');bar.max=report.visits||1;bar.value=row.visits;bar.setAttribute('aria-label','Share of visits')}}}
+ for(const row of values){const tr=body.insertRow();for(const field of fields){const cell=tr.insertCell();const val=row[field];cell.textContent=field==='logout'?(row.status==='Logged out'&&row.ended_at?new Date(row.ended_at).toLocaleString():'—'):val==null||val===''?'—':field==='submitted'||field==='seen_at'?new Date(val).toLocaleString():field==='seconds'?Math.floor(val/3600)+'h '+Math.floor(val/60)%60+'m '+val%60+'s':val;if(field==='visits'){const bar=item(cell,'progress','');bar.max=report.visits||1;bar.value=row.visits;bar.setAttribute('aria-label','Share of visits')}}}
  }
  async function load(){const id=++request;report=null;holder.textContent='Loading…';metrics.replaceChildren();foot.textContent='';try{const data=await post('/rest/v1/rpc/mtc_visit_report',{period_days:Number(period.value)});if(id!==request||locked)return;report=data;for(const [label,v] of [['Visits',data.visits],['Distinct browsers',data.browsers],['Returning browsers',data.returning],['City groups',data.cities?.length||0]])item(item(metrics,'div',label),'strong',Number(v).toLocaleString());paint()}catch{if(id===request)holder.textContent='Could not load reports. Select a period to retry.'}}
  period.onchange=load;await load()
