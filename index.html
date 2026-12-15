@@ -162,10 +162,13 @@ function setupLaunch(){
  function refresh(){
  const view=el('view'),selected=nav.querySelector('button.active[data-go]');
  page.style.setProperty('--accent',tint(selected?.dataset.go));
- if(!view||view.querySelector('.portals')||(!view.querySelector('.launch,#quickIssue')&&selected?.dataset.go!=='0'&&el('crumb').textContent.trim()!=='Dashboard'))return;
+ if(!view||view.querySelector('.portals')||!view.querySelector('section.hero.launch'))return;
  const top=document.createElement('div');
  top.innerHTML='<div class="introTop"><div><small>UDAYBATHOJU   /   TRUST LAB</small><h1>Explore digital trust</h1><p>Build a certificate, trace a connection or discover where cryptography is used.</p></div><span>Guest session</span></div><div class="portals">'+list.slice(0,3).map(card).join('')+'</div>';
- if(view.querySelector('#canvas'))view.querySelector('.launch')?.remove();else view.replaceChildren();
+ const hero=view.querySelector('section.hero.launch'),quick=hero.querySelector('#quickIssue'),progress=hero.querySelector('#progress');
+ if(!view.querySelector('#canvas'))view.querySelector(':scope > .grid:last-child')?.remove();
+ hero.remove();
+ if(quick){const actions=document.createElement('div');actions.className='row';actions.style.margin='22px 0';quick.textContent='Generate a 16-leaf example';actions.append(quick);if(progress)actions.append(progress);top.append(actions)}
  view.prepend(top);
  view.insertAdjacentHTML('beforeend','<h2 class="collection">More tools</h2><div class="portals more">'+list.slice(3).map(card).join('')+'</div>')
  }
