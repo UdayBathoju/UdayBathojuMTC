@@ -52,13 +52,13 @@ header select#mode{width:auto}#exit{color:var(--text);border-radius:24px}#nav{ba
 @media(max-width:830px){.portals{grid-template-columns:1fr}.portal svg{height:105px}.introTop span{display:none}#page{padding:16px}header .row{gap:6px}header .row:last-child{flex:1;justify-content:flex-end}}
 @media(max-width:530px){#welcome .fields{grid-template-columns:1fr}#welcome .fields label{margin:1px 0}#welcome:not(.wide){padding:20px}header #search{font-size:12px}header #crumb{display:none}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
-#welcome #introTitle{font-style:normal}#welcome select{width:100%;margin-top:6px;background:#111e34;color:white}#welcome .fields input{min-width:0}#welcome #enterLab{color:#0b2133}#page .portal .mark{display:inline-block}#page .portal svg{max-width:none}#livePanel::backdrop{background:#060919b0;backdrop-filter:blur(6px)}#livePanel{max-width:96vw}#welcome .tabs{flex-wrap:wrap}header .row{flex-wrap:wrap}body.light #page button.primary{background:#91e4dd}.profileIcon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:32px;height:32px;border-radius:7px}.profileIcon:is(:hover,:focus-visible){background:#ffffff20;outline:2px solid #86f4dd;outline-offset:1px}</style></head><body>
-<div id="gate"></div><div id="shell" hidden><aside class="side" id="nav"></aside><main><header><div class="row"><button id="menuToggle" aria-label="Navigation">☰</button><b id="crumb"></b></div><div class="row"><a href="./live-cbom/" style="padding:8px 11px;font-size:13px">Live CBOM Discovery</a><button id="search">Search · Ctrl K</button><select aria-label="Detail" id="mode"><option>Beginner</option><option>Advanced</option><option>Research</option></select><button id="theme">Light</button><button id="exit">Log out</button><button id="introduceBtn">Introduce yourself</button></div></header><div id="page"></div></main></div>
+#welcome #introTitle{font-style:normal}#welcome select{width:100%;margin-top:6px;background:#111e34;color:white}#welcome .fields input{min-width:0}#welcome #enterLab{color:#0b2133}#page .portal .mark{display:inline-block}#page .portal svg{max-width:none}#livePanel::backdrop{background:#060919b0;backdrop-filter:blur(6px)}#livePanel{max-width:96vw}#welcome .tabs{flex-wrap:wrap}header .row{flex-wrap:wrap}body.light #page button.primary{background:#91e4dd}.profileIcon{display:inline-flex;align-items:center;justify-content:center;vertical-align:middle;width:32px;height:32px;border-radius:7px}.profileIcon:is(:hover,:focus-visible){background:#ffffff20;outline:2px solid #86f4dd;outline-offset:1px}.flowTLS{scroll-margin-top:95px;background:linear-gradient(135deg,#101d38,#102a39);color:white;padding:clamp(15px,2vw,32px)}.flowTLS p{color:#c6daef}.flowTLS small{color:#81f0d7}.lanes,.stepsTLS{display:flex;align-items:center;gap:12px;margin:20px 0}.lanes b{background:#24415e;padding:10px 14px;border-radius:10px}.lanes div{flex:1;display:grid;text-align:center;font:12px/2 monospace;color:#92dfff}.lanes span:first-child{border-bottom:1px dashed #58bfdf}.stepsTLS{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(155px,100%),1fr));align-items:stretch}.stepsTLS button{display:grid;align-content:start;gap:9px;text-align:left;white-space:normal;overflow-wrap:anywhere;background:#16283f;color:#efffff;border:1px solid #365371;padding:15px;min-width:0}.stepsTLS button[aria-pressed=true]{background:#164449;border-color:#78efce;box-shadow:0 0 18px #76fddd1c}.stepsTLS button>*{min-width:0}.flowTLS .explain{border-left:3px solid #85f9de;padding:6px 16px;margin:15px 0;overflow-wrap:anywhere}.flowTLS .explain p{margin:6px 0}.shareLine{display:flex;align-items:center;gap:8px;font-size:13px;flex-wrap:wrap}.shareLine a{color:var(--a);font-weight:650}#shareLab{font-size:12px;padding:6px 10px}#nav button[data-go="8"]{white-space:normal;line-height:1.35}#livePanel .between{font-size:14px}#livePanel iframe{min-height:0;flex:1}#livePanel[open]{display:flex;flex-direction:column;height:93dvh}#welcome .desktopNote{display:flex;align-items:center;justify-content:center;gap:7px;color:#c4d8f6;font-size:13px;margin:8px auto 2px}</style></head><body>
+<div id="gate"></div><div id="shell" hidden><aside class="side" id="nav"></aside><main><header><div class="row"><button id="menuToggle" aria-label="Navigation">☰</button><b id="crumb"></b></div><div class="row"><a href="./live-cbom/" style="padding:8px 11px;font-size:13px">Live Crypto Discovery (CBOM)</a><button id="search">Search · Ctrl K</button><select aria-label="Detail" id="mode"><option>Beginner</option><option>Advanced</option><option>Research</option></select><button id="theme">Light</button><button id="exit">Log out</button><button id="introduceBtn">Introduce yourself</button></div></header><div id="page"></div></main></div>
 <dialog id="introduce"></dialog><dialog id="palette"><div class="between"><h2>Find a tool</h2><button id="close">Close</button></div><input id="quick" placeholder="Search by task or algorithm" aria-label="Search tools"><div id="hits"></div></dialog><div role="alert" id="notice"></div><dialog id="welcome" aria-labelledby="introTitle"><form id="visitForm" method="post"><div class="signature"><b>U</b> UdayBathoju MTC</div><h1 id="introTitle">Hi, I’m <em>Uday.</em></h1><p>Welcome to my digital trust lab. Introduce yourself to explore Merkle certificates, see how TLS works and discover where cryptography is used.</p>
 <div class="fields"><label>Name<input name="name" autocomplete="name" required maxlength="100" autofocus placeholder="Your name"></label><label>Country<select required name="country" autocomplete="country-name"><option value="">Select country</option></select></label></div>
 <details><summary>More details · optional</summary><label>City<input name="city" autocomplete="address-level2" maxlength="100"></label><label>Email<input type="email" name="email" maxlength="160" autocomplete="email"></label><label>Organization<input name="organization" maxlength="120" autocomplete="organization"></label><label>Job title<input name="designation" maxlength="120" autocomplete="organization-title"></label></details>
 <p class="policy" style="font-size:14px">This is an open-source experimental cryptography lab built by <span style="white-space:nowrap"><strong>Uday Bathoju</strong> <a class="profileIcon" href="https://www.linkedin.com/in/udaybathoju" target="_blank" rel="noopener noreferrer" aria-label="Visit Uday Bathoju on LinkedIn to share feedback (opens in a new tab)" title="Connect with Uday on LinkedIn"><svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="white"><rect width="24" height="24" rx="3" fill="#0A66C2"/><circle cx="5.55" cy="5.5" r="2"/><path d="M3.8 9h3.5v11.3H3.8zM9.6 9H13v1.55c.64-1.2 1.93-1.85 3.53-1.85 3.58 0 4.25 2.26 4.25 5.26v6.34h-3.54v-5.62c0-1.34-.02-3.07-1.87-3.07-1.89 0-2.21 1.46-2.21 2.98v5.71H9.6z"/></svg></a></span><br>Connect with me on LinkedIn to learn more or share feedback about the lab.</p>
-<div id="entryError" role="alert"></div><button class="primary" id="enterLab" type="submit">Explore the lab →</button><button type="button" id="adminEntry">Admin login</button><details style="padding-bottom:6px;margin:6px 0"><summary style="font-size:12px">Visitor privacy</summary><p class="policy">The lab stores your entries, a random browser ID and session timestamps for private visitor reports and duration estimates. Records and the browser ID expire after 30 days.</p></details></form></dialog><script>
+<div id="entryError" role="alert"></div><button class="primary" id="enterLab" type="submit">Explore the lab →</button><p class="desktopNote"><svg aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M12 17v4M7 21h10"/></svg>Best viewed on desktop</p><button type="button" id="adminEntry">Admin login</button><details style="padding-bottom:6px;margin:6px 0"><summary style="font-size:12px">Visitor privacy</summary><p class="policy">The lab stores your entries, a random browser ID and session timestamps for private visitor reports and duration estimates. Records and the browser ID expire after 30 days.</p></details></form></dialog><script>
 (()=>{
 const el=id=>document.getElementById(id),shell=el('shell'),modal=el('welcome'),form=el('visitForm'),error=el('entryError'),enter=el('enterLab'),admin=el('adminEntry');
 const host='https://opudqawivifitmmlquwf.supabase.co',key='sb_publishable_g9zv7fDR31dxmp7N4dkJNQ_cnVguUZy';
@@ -118,18 +118,60 @@ document.addEventListener('click',async e=>{
  closing=true;clearInterval(ticker);shell.inert=true;el('exit').textContent='Leaving…';
  await Promise.race([signal('logout'),new Promise(r=>setTimeout(r,2100))]);activeVisit=false;location.replace(location.pathname)
 },true);
+function tlsWalk(view){
+ const result=el('tlsResult');if(!result)return;
+ const box=document.createElement('section');box.className='flowTLS';
+ box.innerHTML='<small>TLS ANALYZER / CONNECTION MAP</small><h2>How the connection works</h2><p class="sourceTLS"></p><div class="lanes"><b>Client</b><div><span>ClientHello →</span><span>← ServerHello</span></div><b>Server</b></div><div class="stepsTLS"></div><div class="explain" aria-live="polite"></div><button type="button" class="advance">Next step →</button>';
+ view.prepend(box);
+ const steps=box.querySelector('.stepsTLS'),info=box.querySelector('.explain'),next=box.querySelector('.advance');
+ let at=0;
+ function draw(o){
+ const seen=v=>v&&v!=='Unknown'?String(v):o?'Not reported':'Awaiting report';
+ const rows=[
+ ['Protocol',seen(o?.protocol),'The client offers versions and the server selects one. A single connection shows the chosen version. It cannot tell you every version the server accepts.'],
+ ['Key exchange',seen(o?.group),'The peers derive shared secrets. A reported group identifies a method used for key agreement. A missing group leaves this part of the exchange unknown.'],
+ ['Authentication',seen(o?.signature),'In a certificate handshake, the server proves possession of its private key. The peer signature describes that proof. It can differ from the signature on the certificate.'+(o?.peerKeyBits&&o.peerKeyBits!=='Unknown'?' Reported server key size · '+o.peerKeyBits+' bits.':'')],
+ ['Trust check',o?.verification==='0'?'Code 0 · OK':o?.verification&&o.verification!=='Unknown'?'Code '+o.verification:seen(null),o?.verification==='0'?'OpenSSL reported success under its configured checks. This alone does not establish that the hostname was checked.':o?.verification&&o.verification!=='Unknown'?'OpenSSL reported a verification error. Review the original error and certificate chain before trusting this endpoint.':'The client checks the certificate chain against local trust anchors and checks the intended hostname. Look for the verification result and hostname settings in the original report.'],
+ ['Data protection',seen(o?.cipher),'After a successful handshake, session keys protect application data. The cipher suite describes that protection. In TLS 1.3, key exchange and authentication are separate choices.']
+ ];
+ box.querySelector('.sourceTLS').textContent=o?'Report evidence · Select a step to interpret the reported value. The diagram groups checks by purpose.':'Conceptual flow · Load the example or analyze an authorized report below to populate this map.';
+ steps.replaceChildren();
+ function select(i){at=i;[...steps.children].forEach((b,j)=>b.setAttribute('aria-pressed',String(j===i)));info.replaceChildren();item(info,'strong',rows[i][0]+' · '+rows[i][1]);item(info,'p',rows[i][2]);next.textContent=i===4?'Back to protocol ↺':'Next step →'}
+ rows.forEach(([title,v],i)=>{const b=item(steps,'button','');b.type='button';item(b,'small','0'+(i+1)+' / '+title);item(b,'b',v);b.onclick=()=>select(i)});
+ next.onclick=()=>select((at+1)%rows.length);select(0)
+ }
+ draw(null);
+ const reset=()=>{result.replaceChildren();draw(null)};
+ el('tls').addEventListener('input',reset);el('tlsFile').addEventListener('change',reset);el('sample').addEventListener('click',reset);
+ new MutationObserver(()=>{const pre=result.querySelector(':scope > pre');if(!pre)return;
+ let data;try{data=JSON.parse(pre.textContent)}catch{return}if(!data?.observed)return;
+ const raw=document.createElement('details');item(raw,'summary','View parsed report');pre.before(raw);raw.append(pre);draw(data.observed);box.scrollIntoView({block:'start'})
+ }).observe(result,{childList:true})
+}
+function shareLab(){
+ const a=el('labHome'),b=el('shareLab');
+ b.onclick=async()=>{
+ try{if(navigator.clipboard.write&&window.ClipboardItem){
+ await navigator.clipboard.write([new ClipboardItem({'text/html':new Blob([a.outerHTML],{type:'text/html'}),'text/plain':new Blob([a.textContent+' '+a.href],{type:'text/plain'})})]);
+ b.textContent='Link copied ✓'
+ }else{await navigator.clipboard.writeText(a.href);b.textContent='URL copied ✓'}}
+ catch{if(navigator.share){try{await navigator.share({title:a.textContent,url:a.href})}catch{}}else b.textContent='Copy the link beside this button'}
+ setTimeout(()=>b.textContent='Copy link',3000)
+ }
+}
+
 function setupLaunch(){
  const page=el('page'),nav=el('nav'),link=document.querySelector('header a[href="./live-cbom/"]');
  const list=[
  [1,'72f5cf','ISSUE','Uday’s Merkle Tree CA','Create a batch of test certificates. Follow one website from its leaf to the signed tree.','Explore the CA'],
- ['live','bba1ff','DISCOVER','Live CBOM Discovery','Find cryptography in an authorized environment and map the results in a cryptographic bill of materials.','Open discovery'],
- [6,'73ceff','ANALYZE','TLS Analyzer','Review TLS evidence for protocol versions and cipher suites. See which choices deserve a closer look.','Analyze TLS'],
+ ['live','bba1ff','DISCOVER','Live Crypto Discovery (CBOM)','Android and Windows · Check browser capabilities or explore an authorized TLS endpoint. Windows also supports local inventory reports.','Open discovery'],
+ [6,'73ceff','ANALYZE','TLS Analyzer','Trace a connection from protocol selection to encrypted traffic using an example or your own TLS report.','Analyze TLS'],
  [2,'7ce4bb','VERIFY','Trust Verification','Check a proof and see what changes when a leaf is altered.'],
  [3,'ffbd80','KEYS','Key Management Lab','Explore key pairs and compare their roles in digital trust.'],
  [4,'96c4ff','IDENTITY','Certificate Lab','Inspect certificate details and the identity they describe.'],
  [5,'ff9cbc','AUTOMATION','ACME Playground','Follow a simulated certificate order from challenge to issuance.'],
  [7,'b5a2ff','INVENTORY','CBOM Discovery','Identify cryptographic assets from local evidence.'],
- [8,'6be2ed','INSPECT','CBOM Explorer','Explore an inventory and trace its cryptographic components.'],
+ [8,'6be2ed','INSPECT','Inventory details','Review collected evidence, filter the inventory and export a CycloneDX report.'],
  [9,'ffce75','PLAN','PQC Readiness','Review where a move to post-quantum cryptography could start.'],
  [10,'ff95ca','SIMULATE','Crypto Simulator','Step through cryptographic operations and see how they fit together.'],
  [14,'98ecab','COMPARE','MTC vs PKI','Compare signature and proof sizes as a batch grows.'],
@@ -143,13 +185,13 @@ function setupLaunch(){
  function card([id,tint,group,title,desc,verb],i){
  return '<button type="button" class="portal" '+(id==='live'?'data-live':'data-go="'+id+'"')+' style="--accent:#'+tint+';--delay:'+i*1.4+'s"><span class="eyebrow"><i class="mark"></i>'+group+'</span>'+(verb?'<svg aria-hidden="true" viewBox="0 0 300 120" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'+art[i]+'</svg>':'')+'<strong>'+title+'</strong><span class="desc">'+desc+'</span><span class="jump">'+(verb||'Open console')+'<b>↗</b></span></button>'
  }
- const panel=document.createElement('dialog');panel.id='livePanel';panel.setAttribute('aria-label','Live CBOM Discovery');
- panel.innerHTML='<div class="between"><b>Live CBOM Discovery</b><button>Back to lab ×</button></div>';document.body.append(panel);
+ const panel=document.createElement('dialog');panel.id='livePanel';panel.setAttribute('aria-label','Live Crypto Discovery (CBOM)');
+ panel.innerHTML='<div class="between"><b>Live Crypto Discovery (CBOM)</b><button>Back to lab ×</button></div>';document.body.append(panel);
  panel.querySelector('button').onclick=()=>panel.close();
  function openLive(e){
  e.preventDefault();if(modal.open)return;
  if(!panel.querySelector('iframe')){
- const frame=document.createElement('iframe');frame.title='Live CBOM Discovery';frame.src='./live-cbom/';
+ const frame=document.createElement('iframe');frame.title='Live Crypto Discovery (CBOM)';frame.src='./live-cbom/';
  frame.onload=()=>{const back=frame.contentDocument?.querySelector('a[href="../"]');if(back)back.onclick=ev=>{ev.preventDefault();panel.close()}};
  panel.append(frame)
  }
@@ -159,17 +201,31 @@ function setupLaunch(){
  page.addEventListener('click',e=>{if(e.target.closest('[data-live]'))openLive(e)});
  function tint(id){return '#'+(list.find(x=>x[0]===Number(id))?.[1]||'79f1da')}
  nav.querySelectorAll('button[data-go]').forEach(b=>b.style.setProperty('--accent',tint(b.dataset.go)));
+ const liveName='Live Crypto Discovery (CBOM)';
+ function relabel(root){root.querySelectorAll('[data-go="8"]').forEach(b=>{for(const n of b.childNodes)if(n.nodeType===3&&n.textContent.trim()==='CBOM Explorer')n.textContent=liveName})}
+ relabel(nav);
+ new MutationObserver(()=>relabel(el('hits'))).observe(el('hits'),{childList:true});
+ new MutationObserver(()=>relabel(page)).observe(page,{childList:true,subtree:true});
  function refresh(){
  const view=el('view'),selected=nav.querySelector('button.active[data-go]');
+ if(view){
+ relabel(view);
+ if(el('tlsResult')&&!view.querySelector('.flowTLS'))tlsWalk(view);
+ if(selected?.dataset.go==='8'&&!view.querySelector('.openDiscovery')){
+ el('crumb').textContent=liveName;page.querySelector('h1').textContent=liveName;
+ const card=document.createElement('section');card.className='openDiscovery';
+ item(card,'h2','Discover cryptography');item(card,'p','Android and Windows support browser checks. On Windows, you can also import a local inventory report.');
+ const start=item(card,'button','Open live discovery →');start.className='primary';start.onclick=openLive;view.prepend(card)
+ }}
  page.style.setProperty('--accent',tint(selected?.dataset.go));
  if(!view||view.querySelector('.portals')||!view.querySelector('section.hero.launch'))return;
  const top=document.createElement('div');
- top.innerHTML='<div class="introTop"><div><small>UDAYBATHOJU   /   TRUST LAB</small><h1>Explore digital trust</h1><p>Build a certificate, trace a connection or discover where cryptography is used.</p></div><span>Guest session</span></div><div class="portals">'+list.slice(0,3).map(card).join('')+'</div>';
+ top.innerHTML='<div class="introTop"><div><small>UDAYBATHOJU   /   TRUST LAB</small><h1>Explore digital trust</h1><p>Build a certificate, trace a connection or discover where cryptography is used.</p></div><div class="shareLine"><a id="labHome" href="https://udaybathoju.github.io/UdayBathojuMTC/" target="_blank" rel="noopener noreferrer">UdayBathojuMTC Lab</a><button type="button" id="shareLab">Copy link</button></div></div><div class="portals">'+list.slice(0,3).map(card).join('')+'</div>';
  const hero=view.querySelector('section.hero.launch'),quick=hero.querySelector('#quickIssue'),progress=hero.querySelector('#progress');
  if(!view.querySelector('#canvas'))view.querySelector(':scope > .grid:last-child')?.remove();
  hero.remove();
  if(quick){const actions=document.createElement('div');actions.className='row';actions.style.margin='22px 0';quick.textContent='Generate a 16-leaf example';actions.append(quick);if(progress)actions.append(progress);top.append(actions)}
- view.prepend(top);
+ view.prepend(top);shareLab();
  view.insertAdjacentHTML('beforeend','<h2 class="collection">More tools</h2><div class="portals more">'+list.slice(3).map(card).join('')+'</div>')
  }
  new MutationObserver(refresh).observe(page,{childList:true});refresh()
