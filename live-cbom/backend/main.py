@@ -1,11 +1,8 @@
-"""Bounded HTTPS discovery for operator-approved or DNS-authorized public hosts."""
+"""Bounded, read-only cryptographic discovery of public TLS handshakes."""
 import concurrent.futures
-import hashlib
-import hmac
 import ipaddress
 import os
 import re
-import secrets
 import socket
 import ssl
 import subprocess
@@ -24,16 +21,15 @@ from pydantic import BaseModel, Field
 app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(CORSMiddleware, allow_origins=["https://udaybathoju.github.io"],
                    allow_methods=["GET", "POST"], allow_headers=["Content-Type"])
-allowed = {x.strip().lower() for x in os.getenv("CBOM_ALLOWED_HOSTS", "").split(",") if x.strip()}
-dns_authorization = os.getenv("CBOM_DNS_AUTHORIZATION", "true").lower() == "true"
+public_discovery = os.getenv("CBOM_PUBLIC_DISCOVERY", "true").lower() == "true"
 slots = threading.BoundedSemaphore(2)
 lock = threading.Lock()
 last = -100.0
+recent_ips: dict[str, float] = {}
+ENDPOINT_COOLDOWN = 30
 dns_pool = concurrent.futures.ThreadPoolExecutor(max_workers=2)
-TTL = 86400
 TLS_PORT = 443  # Fixed in production; overridden only by local integration tests.
 DOMAIN_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\Z")
-TOKEN_PATTERN = re.compile(r"([0-9]{10})\.([0-9a-f]{64})\Z")
 
 @app.middleware("http")
 async def prevent_cache(request: HttpRequest, call_next):
@@ -44,15 +40,10 @@ async def prevent_cache(request: HttpRequest, call_next):
 class Target(BaseModel):
     target: str = Field(max_length=512)
 
-class Request(Target):
-    authorized: bool = False
-    challenge: str | None = Field(default=None, max_length=100)
-
 @app.get("/api/status")
 def status():
-    return {"ready": bool(allowed) or dns_authorization, "publicRestricted": True,
-            "dnsAuthorization": dns_authorization, "authorizationVersion": 1,
-            "approvedHosts": sorted(allowed), "openssl": ssl.OPENSSL_VERSION}
+    return {"ready": public_discovery, "publicRestricted": True,
+            "publicHandshake": True, "openssl": ssl.OPENSSL_VERSION}
 
 def hostname(target):
     try:
@@ -60,7 +51,7 @@ def hostname(target):
         h = (p.hostname or "").rstrip(".").lower().encode("idna").decode("ascii")
         labels = h.split(".")
         if (p.scheme != "https" or p.port not in (None, 443) or p.username is not None
-                or p.password is not None or p.query or p.fragment or len(h) > 230
+                or p.password is not None or p.query or p.fragment or len(h) > 253
                 or len(labels) < 2 or not all(DOMAIN_LABEL.fullmatch(x) for x in labels)
                 or not any(c.isalpha() for c in labels[-1])):
             raise ValueError()
@@ -78,7 +69,7 @@ def is_public(ip):
 
 def resolve_public(h):
     try:
-        rows = dns_pool.submit(socket.getaddrinfo, h, 443, socket.AF_UNSPEC,
+        rows = dns_pool.submit(socket.getaddrinfo, h + ".", 443, socket.AF_UNSPEC,
                                socket.SOCK_STREAM).result(timeout=5)
         ips = list(dict.fromkeys(x[4][0] for x in rows))
         if not ips or not all(is_public(ip) for ip in ips):
@@ -86,39 +77,6 @@ def resolve_public(h):
         return ips
     except Exception:
         raise HTTPException(400, "DNS failed or resolved to a non-public address; scan blocked")
-
-def challenge_record(h, token, now=None):
-    m = TOKEN_PATTERN.fullmatch(token or "")
-    now = time.time() if now is None else now
-    if not m or not 0 <= now - int(m.group(1)) <= TTL:
-        raise HTTPException(403, "Authorization challenge missing or expired; request a new one")
-    # The public DNS value commits to a private random token, host and issuance time.
-    # Reading another owner's TXT record therefore does not reveal their scan token.
-    value = "mtc-tls-v1=" + hashlib.sha256((h + "\x00" + token).encode()).hexdigest()
-    return "_mtc-tls-authorization." + h, value
-
-@app.post("/api/authorize")
-def authorize(r: Target):
-    if not dns_authorization:
-        raise HTTPException(403, "Self-service DNS authorization is disabled")
-    h = hostname(r.target)
-    token = f"{int(time.time())}.{secrets.token_hex(32)}"
-    name, value = challenge_record(h, token)
-    # Pure challenge generation: no network activity, no stored credentials.
-    return {"target": h, "challenge": token, "recordName": name, "recordValue": value,
-            "expiresAt": int(time.time()) + TTL}
-
-def prove_control(h, token):
-    name, expected = challenge_record(h, token)
-    try:
-        p = subprocess.run(["dig", "+short", "+time=2", "+tries=1", "TXT", name + "."],
-                           capture_output=True, text=True, timeout=5)
-        if p.returncode == 0 and any(hmac.compare_digest(line.strip(), '"' + expected + '"')
-                                    for line in p.stdout.splitlines()):
-            return
-    except (OSError, subprocess.TimeoutExpired):
-        raise HTTPException(503, "DNS TXT resolver unavailable")
-    raise HTTPException(403, "TXT authorization not verified. Publish the exact record and wait for DNS propagation.")
 
 def cert_details(der):
     c = x509.load_der_x509_certificate(der)
@@ -207,32 +165,40 @@ def probe(h, ip):
     return result
 
 @app.post("/api/scan")
-def scan(r: Request):
+def scan(r: Target):
     global last
-    if not r.authorized:
-        raise HTTPException(400, "Confirm that you are authorized to test this hostname")
+    if not public_discovery:
+        raise HTTPException(503, "Public TLS discovery is disabled by the operator")
     h = hostname(r.target)
-    if h not in allowed and not dns_authorization:
-        raise HTTPException(403, "Hostname not approved by scanner operator")
-    if h not in allowed:
-        challenge_record(h, r.challenge)
     if not slots.acquire(False):
         raise HTTPException(429, "Scanner busy; retry shortly")
     try:
         with lock:
-            if time.monotonic() - last < 5:
+            now = time.monotonic()
+            if now - last < 5:
                 raise HTTPException(429, "Rate limit; retry after five seconds")
-            last = time.monotonic()
+            last = now
         ips = resolve_public(h)
-        if h not in allowed:
-            prove_control(h, r.challenge)
-        # Use only the exact validated IPs, never re-resolve or follow redirects.
+        targets = ips[:4]
+        # Cool down by pinned IP (not hostname), so DNS aliases cannot multiply
+        # the number of probes sent to a shared endpoint. Expire old state.
+        with lock:
+            now = time.monotonic()
+            for ip, when in list(recent_ips.items()):
+                if now - when >= ENDPOINT_COOLDOWN:
+                    del recent_ips[ip]
+            if any(ip in recent_ips for ip in targets):
+                raise HTTPException(429, "An endpoint was recently scanned; retry in 30 seconds")
+            for ip in targets:
+                recent_ips[ip] = now
+        # Connect only to validated public IPs with the original hostname as SNI.
+        # No HTTP request, application payload, redirects or additional ports.
         with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
-            endpoints = list(pool.map(lambda ip: probe(h, ip), ips[:4]))
+            endpoints = list(pool.map(lambda ip: probe(h, ip), targets))
         return {"target": h, "scannedAt": datetime.now(timezone.utc).isoformat(),
-                "authorization": "Operator allowlist" if h in allowed else "DNS TXT control verified",
+                "discoveryMode": "Public TLS handshake",
                 "dns": ips, "endpoints": endpoints,
-                "limitations": ["Up to four resolved public endpoints; TLS 1.2/1.3 only; no application crawling.",
+                "limitations": ["Up to four resolved public endpoints; TLS 1.2/1.3 only; no application requests or crawling.",
                                 "Failed probes do not establish lack of support; no exhaustive cipher enumeration.",
                                 "Hybrid key establishment and certificate authentication are separate.",
                                 "Certificate revocation, TLS 1.0/1.1 and internal network paths are not tested."]}
