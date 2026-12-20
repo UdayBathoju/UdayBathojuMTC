@@ -361,7 +361,7 @@ installPKI();
  const list=[
  [1,'72f5cf','ISSUE','Uday’s Merkle Tree CA','Create a batch of test certificates. Follow one website from its leaf to the signed tree.','Explore the CA'],
  ['live','bba1ff','DISCOVER','Live Crypto Discovery (CBOM)','Android and Windows · Check browser capabilities or explore an authorized TLS endpoint. Windows also supports local inventory reports.','Open discovery'],
- [6,'73ceff','ANALYZE','TLS Analyzer','Trace a connection from protocol selection to encrypted traffic using an example or your own TLS report.','Analyze TLS'],
+ [6,'73ceff','ANALYZE','TLS Analyzer','Analyze an authorized public HTTPS endpoint live or inspect an imported TLS report.','Analyze TLS'],
  ['pki','91d8ff','X.509','PKI Infrastructure','Build a root and intermediate CA, issue website certificates and download the chain.'],
  [2,'7ce4bb','VERIFY','Trust Verification','Check a proof and see what changes when a leaf is altered.'],
  [3,'ffbd80','KEYS','Key Management Lab','Explore key pairs and compare their roles in digital trust.'],
@@ -386,16 +386,17 @@ installPKI();
  panel.innerHTML='<div class="between"><b>Live Crypto Discovery (CBOM)</b><button>Back to lab ×</button></div>';document.body.append(panel);
  panel.querySelector('button').onclick=()=>panel.close();
  function openLive(e){
- e.preventDefault();if(modal.open||(!ownerActive()&&(!activeVisit||!visitorToken)))return;
+ e.preventDefault();const tls=!!e.target.closest('[data-live-tls]');if(modal.open||(!ownerActive()&&(!activeVisit||!visitorToken)))return;
  if(!panel.querySelector('iframe')){
- const frame=document.createElement('iframe');frame.title='Live Crypto Discovery (CBOM)';frame.src='./live-cbom/';
+ const frame=document.createElement('iframe');frame.title='Live Crypto Discovery (CBOM)';frame.src='./live-cbom/'+(tls?'#tls':'');
  frame.onload=()=>{const back=frame.contentDocument?.querySelector('a[href="../"]');if(back)back.onclick=ev=>{ev.preventDefault();panel.close()}};
  panel.append(frame)
  }
+ if(tls&&panel.querySelector('iframe')?.contentDocument?.getElementById('url'))panel.querySelector('iframe').contentDocument.getElementById('url').click();
  panel.showModal()
  }
  if(link)link.onclick=openLive;
- page.addEventListener('click',e=>{if(e.target.closest('[data-live]'))openLive(e)});
+ page.addEventListener('click',e=>{if(e.target.closest('[data-live],[data-live-tls]'))openLive(e)});
  function tint(id){return '#'+(list.find(x=>x[0]===Number(id))?.[1]||'79f1da')}
  nav.querySelectorAll('button[data-go]').forEach(b=>b.style.setProperty('--accent',tint(b.dataset.go)));
  const caButton=document.createElement('button');caButton.type='button';caButton.dataset.castudio='';caButton.innerHTML='<i>◇</i>PKI Infrastructure';nav.querySelector('[data-go="1"]')?.after(caButton);
@@ -409,7 +410,7 @@ installPKI();
  if(view){
  relabel(view);
  if(selected?.dataset.go==='4'&&!view.querySelector('[data-castudio]')){const open=document.createElement('button');open.dataset.castudio='';open.className='primary';open.textContent='Build a root & intermediate CA →';view.prepend(open)}
- if(el('tlsResult')&&!view.querySelector('.flowTLS'))tlsWalk(view);
+ if(el('tlsResult')&&!view.querySelector('.flowTLS')){tlsWalk(view);const live=document.createElement('section');item(live,'h2','Live TLS & PQC analysis');item(live,'p','Scan an authorized public hostname, inspect the certificate chain and test hybrid key establishment.');const button=item(live,'button','Start live analysis →');button.className='primary';button.dataset.liveTls='';view.prepend(live)}
  if(selected?.dataset.go==='8'&&!view.querySelector('.openDiscovery')){
  el('crumb').textContent=liveName;page.querySelector('h1').textContent=liveName;
  const card=document.createElement('section');card.className='openDiscovery';
@@ -473,3 +474,4 @@ async function dashboard(rows){
 }
 })();
 </script><script type="module" src="./studio.js"></script></body></html>
+

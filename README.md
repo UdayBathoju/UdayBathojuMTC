@@ -25,3 +25,8 @@ The ML-DSA-44 root signs an issuer. That issuer signs a subtree of SHA-256 log e
 
 The browser uses Web Crypto or loads @noble/post-quantum 0.5.4 from esm.sh, which requires internet access and trusts the CDN. Use the Node CLI for a fully local experiment. No domain checks, revocation, browser trust, production security review or standards compliance claim. Do not install generated roots in a system trust store.
 
+
+
+## Live TLS & PQC Analyzer
+
+Open **TLS Analyzer → Start live analysis** in the hosted lab, or **Live Crypto Discovery → URL scan**. Pre-approved hosts can be tested after permission confirmation. For another public hostname, generate a DNS TXT authorization record, publish it in the domain's DNS, and run the scan after propagation. The independent scanner checks TLS 1.2/1.3, ciphers, certificate metadata and trust path, handshake signature and hybrid X25519MLKEM768 key establishment. It distinguishes observed evidence from unknown or untested properties; see [scanner deployment and limitations](live-cbom/backend/README.md). The Render backend needs the matching revision deployed before DNS authorization is available.
