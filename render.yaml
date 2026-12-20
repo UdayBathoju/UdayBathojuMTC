@@ -8,8 +8,5 @@ services:
     dockerContext: .
     healthCheckPath: /api/status
     envVars:
-      - key: CBOM_ALLOWED_HOSTS
-        value: udaybathoju.github.io
-
-      - key: CBOM_DNS_AUTHORIZATION
+      - key: CBOM_PUBLIC_DISCOVERY
         value: "true"

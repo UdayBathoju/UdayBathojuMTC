@@ -12,55 +12,28 @@ function setup(title,body){pending?.abort();$("setup").replaceChildren();$("out"
 $("host").onclick=()=>{setup(platform+" — browser-only discovery","Supported: local Web Crypto capability tests. Not supported: operating system certificate stores, installed libraries, Android Keystore or runtime application inventory. Windows native inventory is available through a separately launched, opt-in collector. Temporary non-exportable keys remain in browser memory; no report is uploaded.");if(platform==="Windows"){const pane=node($("setup"),"section","");node(pane,"h3","Windows inventory · Local report");node(pane,"p","Windows 10/11 or Windows Server with Desktop Experience and .NET Framework 4.7.2 or later. This standalone app reads certificate algorithm counts, cryptography library versions and Schannel settings. It does not collect private keys or upload the report.");const link=node(pane,"a","Download Windows collector (.exe) ↓");link.href="MTCInventory.exe";link.download="MTCInventory.exe";link.style.cssText="display:inline-block;padding:12px 18px;border-radius:12px;background:#78f0d2;color:#072339;font-weight:700;text-decoration:none";node(pane,"p","Self-signed lab build. Windows may show an unknown publisher warning. Follow your organization’s software policy.");const about=node(pane,"details","");node(about,"summary","File integrity and source");node(about,"p","MTCInventory.exe · SHA-256");node(about,"pre","790DCF15DB45B34668C0C574FC321E5E885EF0E045E5D34476FE75E30E753055");node(about,"a","Review C# source").href="https://github.com/UdayBathoju/UdayBathojuMTC/blob/main/live-cbom/MTCInventory.cs";node(pane,"p","1. Open MTCInventory.exe and review the permission prompt. Choose Yes only on an authorized device.");node(pane,"p","2. In Save As, choose a local folder and a new .json filename. Select Save to collect and write the report, or Cancel to exit.");node(pane,"p","3. After the app confirms the save, select your report below to view its cryptography map in this browser.");const input=node(pane,"input","");input.type="file";input.accept=".json,application/json";input.onchange=async()=>{try{const f=input.files[0];if(!f||f.size>2000000)throw Error("Report exceeds size limit");const report=JSON.parse((await f.text()).replace(/^\uFEFF/,""));if(report.mode!=="host"||!Array.isArray(report.assets)||report.assets.length>3000||!report.assets.every(a=>a&&["name","kind","location","usage","evidence","pqc","recommendation"].every(k=>typeof a[k]==="string")))throw Error("Invalid report");if(pane.isConnected)renderHost(report)}catch(e){node(pane,"p",e.message)}};}if(!window.isSecureContext||!crypto.subtle){node($("setup"),"p","Unsupported: secure Web Crypto context required.");return}const localState=node($("setup"),"p","");phase(localState,"Browser ready · Web Crypto available.","ready");const b=node($("setup"),"button","Allow browser discovery");b.className="primary";const d=node($("setup"),"button","Deny");d.onclick=()=>setup("Discovery cancelled","No tests executed.");b.onclick=async()=>{b.disabled=true;d.disabled=true;$("out").hidden=true;phase(localState,"Starting scan… Checking browser capabilities.");const results=[];for(const [name,params,uses,advice] of [["RSA-OAEP",{name:"RSA-OAEP",modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:"SHA-256"},["encrypt","decrypt"],"Evaluate ML-KEM for key establishment; do not substitute directly for arbitrary RSA encryption."],["ECDSA",{name:"ECDSA",namedCurve:"P-256"},["sign","verify"],"Evaluate ML-DSA authentication."],["ECDH",{name:"ECDH",namedCurve:"P-256"},["deriveBits"],"Evaluate hybrid ML-KEM key establishment."],["AES-GCM",{name:"AES-GCM",length:256},["encrypt","decrypt"],"Retain strong symmetric encryption with appropriate nonce management."],["ML-KEM-768",{name:"ML-KEM-768"},["encapsulateBits","decapsulateBits"],"Verify application and protocol interoperability."],["ML-DSA-44",{name:"ML-DSA-44"},["sign","verify"],"Verify authentication interoperability."]]){try{await crypto.subtle.generateKey(params,false,uses);results.push({name,advice,status:"Key generation succeeded"})}catch(e){results.push({name,advice,status:"Not demonstrated: "+e.name})}}if($("setup").contains(b)){render(results);phase(localState,"Done · Browser checks complete.","ready")}b.disabled=false;d.disabled=false}}
 const API="https://udaybathoju-cbom.onrender.com";
 $("url").onclick=()=>{
- setup("Live TLS & PQC Analyzer","Test a public HTTPS hostname that you are authorized to assess. The scanner connects from its backend, not your device. Only port 443 is tested; website paths are ignored.");
+ setup("Live TLS & PQC Analyzer","Enter a public HTTPS hostname or URL to discover its cryptography. Analysis uses ordinary TLS handshakes from the scanner backend on port 443; website paths are ignored.");
  const pane=$("setup"), target=node(pane,"input","");
  target.value="udaybathoju.github.io";target.placeholder="www.example.com";target.setAttribute("aria-label","HTTPS hostname or URL");target.style.width="min(100%, 440px)";
- const auth=node(pane,"div","");auth.style.margin="12px 0";
- const check=node(auth,"input","");check.type="checkbox";check.id="tlsConsent";
- const label=node(auth,"label","I own or have permission to assess this hostname.");label.htmlFor=check.id;
- const ownership=node(pane,"div","");const status=node(pane,"p","");
- const authorize=node(pane,"button","Generate DNS authorization");authorize.disabled=true;
- const scan=node(pane,"button","Run TLS analysis");scan.className="primary";scan.disabled=true;
+ const status=node(pane,"p","");
+ const scan=node(pane,"button","Discover cryptography");scan.className="primary";scan.disabled=true;
  const cancel=node(pane,"button","Cancel");
- let active=true, busy=false, health=null, challenge=null, controller=pending=new AbortController();
- function host(){try{const t=target.value.trim(),u=new URL(t.includes("://")?t:"https://"+t);return u.hostname.toLowerCase().replace(/\.$/,"")}catch{return ""}}
- function approved(){return (health?.approvedHosts||["udaybathoju.github.io"]).includes(host())}
- function update(){const valid=!!host()&&!!health?.ready&&check.checked&&!busy;
-  authorize.disabled=!valid||approved()||!health?.dnsAuthorization;
-  scan.disabled=!valid||(!approved()&&(!challenge||challenge.target!==host()));
-  target.disabled=check.disabled=busy;
- }
- function showAuthorization(){
-  ownership.replaceChildren();challenge=null;
-  if(!health)return;
-  node(ownership,"p",approved()?"This hostname is pre-approved by the scanner operator.":health.dnsAuthorization?"For other hostnames, prove domain control by adding a DNS TXT record. Use a record from this session; keep the private challenge token in this browser.":"This scanner deployment only supports operator-approved hosts.");
-  update()
- }
+ let active=true,busy=false,health=null,controller=pending=new AbortController();
+ function validTarget(){try{const t=target.value.trim(),u=new URL(t.includes("://")?t:"https://"+t);return u.protocol==="https:"&&!!u.hostname&&!u.username&&!u.password&&!u.search&&!u.hash&&(!u.port||u.port==="443")}catch{return false}}
+ function update(){scan.disabled=!validTarget()||!health?.ready||!health?.publicHandshake||busy;target.disabled=busy}
  async function request(path,body){
   const r=await fetch(API+path,{method:body?"POST":"GET",headers:body?{"Content-Type":"application/json"}:undefined,body:body?JSON.stringify(body):undefined,signal:controller.signal,cache:"no-store"});
   const j=await r.json();if(!r.ok)throw Error(typeof j.detail==="string"?j.detail:"Request rejected");return j
  }
- target.oninput=()=>{showAuthorization();$("out").hidden=true};
- check.onchange=update;
- cancel.onclick=()=>{active=false;controller.abort();setup("Scan cancelled","No further results will be displayed.")};
+ target.oninput=()=>{update();$("out").hidden=true};
+ target.onkeydown=e=>{if(e.key==="Enter"&&!scan.disabled){e.preventDefault();scan.click()}};
+ cancel.onclick=()=>{active=false;controller.abort();setup("Discovery cancelled","No further results will be displayed.")};
  phase(status,"Checking scanner availability…");
- request("/api/status").then(j=>{if(!active)return;health=j;showAuthorization();phase(status,j.ready?"Scanner ready. Confirm authorization to continue.":"Scanner disabled by operator",j.ready?"ready":"error");update()}).catch(e=>{if(active)phase(status,"Scanner unavailable or starting. Select URL scan to retry. "+e.message,"error")});
- authorize.onclick=async()=>{busy=true;update();phase(status,"Preparing DNS authorization…");
-  try{
-    const j=await request("/api/authorize",{target:target.value.trim()});if(!active)return;challenge=j;
-    ownership.replaceChildren();node(ownership,"h3","Publish this TXT record");
-    for(const [name,val] of [["Record type","TXT"],["Record name (fully qualified)",j.recordName],["Record value",j.recordValue],["Expires",new Date(j.expiresAt*1000).toLocaleString()]]){
-      const row=node(ownership,"div","");row.className="fact";node(row,"small",name);node(row,"b",val);
-      if(name.includes("Record name")||name.includes("Record value"))node(row,"button","Copy").onclick=()=>navigator.clipboard.writeText(val).catch(()=>phase(status,"Copy manually from the record above.","error"))
-    }
-    node(ownership,"p","Add the record in your DNS provider, wait for propagation, then run TLS analysis. Delete it when finished. Domain ownership proof is rechecked before every scan.");
-    phase(status,"DNS record generated · waiting for you to publish it.","ready")
-  }catch(e){if(active)phase(status,"Authorization setup failed · "+e.message,"error")}finally{busy=false;if(active)update()}
- };
- scan.onclick=async()=>{busy=true;update();$("out").hidden=true;phase(status,"Verifying authorization and DNS, then running bounded TLS handshakes…");
-  try{const j=await request("/api/scan",{target:target.value.trim(),authorized:check.checked,challenge:challenge?.challenge||null});
-    if(active&&pane.contains(scan)){renderTLS(j);phase(status,"Scan complete · review the observed results.","ready")}
-  }catch(e){if(active)phase(status,"Scan failed · "+e.message,"error")}finally{busy=false;if(active)update()}
+ request("/api/status").then(j=>{if(!active)return;health=j;const ready=j.ready&&j.publicHandshake;phase(status,ready?"Scanner ready · enter a public HTTPS hostname.":!j.publicHandshake?"Scanner backend upgrade required. Public handshake mode is not yet deployed.":"Public discovery is disabled by the operator.",ready?"ready":"error");update()}).catch(e=>{if(active)phase(status,"Scanner unavailable or starting. Select URL scan to retry. "+e.message,"error")});
+ scan.onclick=async()=>{busy=true;update();$("out").hidden=true;phase(status,"Resolving public DNS and analyzing TLS handshakes…");
+  try{const j=await request("/api/scan",{target:target.value.trim()});
+    if(active&&pane.contains(scan)){renderTLS(j);phase(status,"Discovery complete · review the observed evidence.","ready")}
+  }catch(e){if(active)phase(status,"Discovery failed · "+e.message,"error")}finally{busy=false;if(active)update()}
  };
 };
 function visualize(mode,source,rows,limits=[]){
@@ -119,7 +92,7 @@ function tlsMap(r){
   const ok=e.hybrid==='X25519MLKEM768 verified',h=e.hybridDetails||{};
   if(e.hybrid)rows.push({where:e.ip,type:'PQC key exchange',name:'X25519MLKEM768 probe',ok,summary:ok?'A verified TLS 1.3 handshake negotiated X25519 with ML-KEM-768; this is evidence of hybrid key establishment only.':'Hybrid support remains unconfirmed. A failed or unavailable probe cannot rule it out.',facts:[['Probe result',e.hybrid],['Negotiated group',h.group],['Peer handshake signature',h.peerSignature],['Cipher suite',h.cipher],['HNDL assessment',ok?'Hybrid key establishment observed on this probe; authentication and other network segments require independent review.':'Quantum-resistant key establishment not demonstrated.']]});
  }
- visualize('TLS',r.target,rows,['Authorization · '+(r.authorization||'Operator approved'), 'Scan time · '+(r.scannedAt||'Not reported'), 'Resolved addresses · '+r.dns.join(', '),...(r.limitations||[])]);
+ visualize('TLS',r.target,rows,['Discovery mode · '+(r.discoveryMode||'Public TLS handshake'), 'Scan time · '+(r.scannedAt||'Not reported'), 'Resolved addresses · '+r.dns.join(', '),...(r.limitations||[])]);
  const g=$("graph"), summary=document.createElement("div");summary.className="detail";
  node(summary,"h3","PQC readiness — observed endpoints");
  for(const e of r.endpoints){

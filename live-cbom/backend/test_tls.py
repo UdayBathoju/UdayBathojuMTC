@@ -1,15 +1,23 @@
 import unittest
-import time
 from unittest.mock import patch, Mock
 from fastapi import HTTPException
+from fastapi.testclient import TestClient
 import main
 
-class TLSAuthorizationTests(unittest.TestCase):
+class PublicTLSDiscoveryTests(unittest.TestCase):
+    def setUp(self):
+        self.last = patch.object(main, "last", -100.0)
+        self.recent = patch.object(main, "recent_ips", {})
+        self.enabled = patch.object(main, "public_discovery", True)
+        for p in (self.last, self.recent, self.enabled):
+            p.start()
+            self.addCleanup(p.stop)
+
     def test_hostname(self):
         self.assertEqual(main.hostname("https://WWW.Example.com/path"), "www.example.com")
         for h in ("http://example.com", "example.com:80", "127.0.0.1", "https://[::1]",
                   "https://u@example.com", "https://example.com?q=1", "-x.example.com",
-                  "https://example.com#fragment"):
+                  "https://example.com#fragment", "https://localhost"):
             with self.subTest(h=h), self.assertRaises(HTTPException):
                 main.hostname(h)
 
@@ -23,48 +31,50 @@ class TLSAuthorizationTests(unittest.TestCase):
         self.assertTrue(main.is_public("8.8.8.8"))
         self.assertTrue(main.is_public("2606:4700:4700::1111"))
 
-    def test_challenge_bound_to_host_and_token(self):
-        with patch.object(main, "dns_authorization", True):
-            a=main.authorize(main.Target(target="https://example.com"))
-        name, value=main.challenge_record("example.com",a["challenge"])
-        self.assertEqual(name, a["recordName"])
-        self.assertEqual(value, a["recordValue"])
-        self.assertNotEqual(main.challenge_record("other.example",a["challenge"])[1],value)
-        self.assertNotIn(a["challenge"],value)
-        with self.assertRaises(HTTPException):
-            main.challenge_record("example.com",f"{int(time.time())-main.TTL-1}."+("a"*64))
-
-    def test_dns_proof_exact_match(self):
-        token=f"{int(time.time())}."+("b"*64)
-        _,value=main.challenge_record("example.com",token)
-        with patch("main.subprocess.run",return_value=Mock(returncode=0,stdout='"'+value+'"\n')):
-            main.prove_control("example.com",token)
-        with patch("main.subprocess.run",return_value=Mock(returncode=0,stdout='"wrong"\n')):
-            with self.assertRaises(HTTPException): main.prove_control("example.com",token)
-
     def test_mixed_private_dns_rejected(self):
-        rows=[(0,0,0,"",("8.8.8.8",443)),(0,0,0,"",("10.0.0.1",443))]
-        with patch("main.socket.getaddrinfo",return_value=rows):
-            with self.assertRaises(HTTPException): main.resolve_public("example.com")
-
-    def test_no_consent_or_dns_proof_no_tls(self):
-        with patch.object(main,"allowed",set()), patch.object(main,"dns_authorization",True), patch("main.probe") as probe:
+        rows = [(0,0,0,"",("8.8.8.8",443)),(0,0,0,"",("10.0.0.1",443))]
+        with patch("main.socket.getaddrinfo", return_value=rows) as dns, patch("main.probe") as probe:
             with self.assertRaises(HTTPException):
-                main.scan(main.Request(target="example.com",authorized=False))
-            with self.assertRaises(HTTPException):
-                main.scan(main.Request(target="example.com",authorized=True))
+                main.scan(main.Target(target="example.com"))
+            dns.assert_called_once()
+            self.assertEqual(dns.call_args.args[0], "example.com.")
             probe.assert_not_called()
 
-    def test_proof_before_probe_pinned_addresses(self):
-        token=f"{int(time.time())}."+("a"*64)
-        with patch.object(main,"allowed",set()),patch.object(main,"dns_authorization",True),patch.object(main,"last",-100),patch("main.resolve_public",return_value=["8.8.8.8"]),patch("main.prove_control",side_effect=HTTPException(403,"No proof")),patch("main.probe") as probe:
-            with self.assertRaises(HTTPException): main.scan(main.Request(target="example.com",authorized=True,challenge=token))
-            probe.assert_not_called()
-        with patch.object(main,"allowed",set()),patch.object(main,"dns_authorization",True),patch.object(main,"last",-100),patch("main.resolve_public",return_value=["8.8.8.8"]),patch("main.prove_control") as proof,patch("main.probe",return_value={"ip":"8.8.8.8"}) as probe:
-            result=main.scan(main.Request(target="example.com",authorized=True,challenge=token))
-            proof.assert_called_once_with("example.com",token)
-            probe.assert_called_once_with("example.com","8.8.8.8")
-            self.assertEqual(result["authorization"],"DNS TXT control verified")
+    def test_public_discovery_needs_only_target_and_pins_ips(self):
+        ips = ["8.8.8.8", "1.1.1.1", "9.9.9.9", "208.67.222.222", "8.8.4.4"]
+        with patch("main.resolve_public", return_value=ips) as dns, patch("main.probe", side_effect=lambda h,ip: {"ip":ip}) as probe:
+            result = main.scan(main.Target(target="example.com"))
+            dns.assert_called_once_with("example.com")
+            self.assertEqual(result["discoveryMode"], "Public TLS handshake")
+            self.assertEqual(result["endpoints"], [{"ip":ip} for ip in ips[:4]])
+            self.assertCountEqual([c.args for c in probe.call_args_list], [("example.com",ip) for ip in ips[:4]])
+
+    def test_api_uses_target_only(self):
+        with patch("main.resolve_public", return_value=["8.8.8.8"]),patch("main.probe", return_value={"ip":"8.8.8.8"}):
+            client=TestClient(main.app)
+            health=client.get("/api/status")
+            self.assertTrue(health.json()["publicHandshake"])
+            self.assertEqual(health.headers["Cache-Control"],"no-store")
+            result=client.post("/api/scan",json={"target":"example.com"})
+            self.assertEqual(result.status_code,200)
+            self.assertEqual(result.json()["discoveryMode"],"Public TLS handshake")
+            self.assertEqual(client.post("/api/authorize",json={"target":"example.com"}).status_code,404)
+
+    def test_endpoint_cooldown_applies_to_dns_aliases(self):
+        with patch("main.resolve_public",return_value=["8.8.8.8"]),patch("main.probe",return_value={"ip":"8.8.8.8"}) as probe:
+            main.scan(main.Target(target="example.com"))
+            main.last=-100
+            with self.assertRaises(HTTPException) as error:
+                main.scan(main.Target(target="alias.example.com"))
+            self.assertEqual(error.exception.status_code,429)
+            probe.assert_called_once()
+
+    def test_kill_switch(self):
+        with patch.object(main,"public_discovery",False),patch("main.resolve_public") as dns:
+            with self.assertRaises(HTTPException) as error:
+                main.scan(main.Target(target="example.com"))
+            self.assertEqual(error.exception.status_code,503)
+            dns.assert_not_called()
 
     def test_hybrid_evidence_requires_verified_transcript(self):
         out=b"Protocol version: TLSv1.3\nCiphersuite: TLS_AES_256_GCM_SHA384\nNegotiated TLS1.3 group: X25519MLKEM768\nSignature type: RSA-PSS\nVerification: OK\n"

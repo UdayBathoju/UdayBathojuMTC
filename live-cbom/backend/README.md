@@ -1,33 +1,28 @@
-# Live TLS and PQC discovery
+# Live public TLS and PQC discovery
 
 Independent FastAPI/Docker service used by the MTC Lab's **TLS Analyzer** and **Live Crypto Discovery → URL scan**. It does not depend on the MTC CA, private keys, database, ACME or CLM.
 
+Enter a public HTTPS hostname or URL in the lab and run discovery. No ownership challenge, operator allowlist, or per-target consent checkbox is required. The service performs ordinary, bounded TLS handshakes only; it sends no HTTP requests or application data, does not follow redirects, and does not crawl or attempt exploitation.
+
 ## Deploy
 
-Deploy this directory as a Docker web service (Render blueprint at repository root). The image installs OpenSSL, CA certificates and a DNS TXT resolver (`dig`). Python 3.13 exposes both presented and verified certificate chains. Verify the installed OpenSSL version supports X25519MLKEM768; absence of a verified hybrid probe is not evidence that a server lacks support.
+Deploy this directory as a Docker web service (Render blueprint at repository root). The image installs OpenSSL and CA certificates. Python 3.13 exposes both presented and verified certificate chains. Verify the installed OpenSSL version supports X25519MLKEM768; absence of a verified hybrid probe is not evidence that a server lacks support.
 
-- `CBOM_ALLOWED_HOSTS`: comma-separated exact operator-authorized hostnames. The existing lab hostname is pre-approved.
-- `CBOM_DNS_AUTHORIZATION`: defaults to `true`; set to `false` to permit only operator-approved hosts.
-- Health: `GET /api/status`.
+- `CBOM_PUBLIC_DISCOVERY`: defaults to `true`; set to `false` to disable discovery immediately on restart. Supersedes the old allowlist and DNS challenge settings.
+- Health: `GET /api/status` returns `publicHandshake: true` and readiness.
+- API: `POST /api/scan` with `{"target":"https://example.com"}`.
 - CORS: existing hosted lab origin, not an API authentication control.
-- Before enabling Internet exposure, use HTTPS, egress firewall policies denying private/reserved/metadata destinations, request size limits and additional edge rate limiting. The service already blocks non-public DNS answers, connects only to validated IPs on port 443 (no redirects), and limits concurrent/rate of scans.
-
-## Authorize a hostname
-
-1. Enter the exact HTTPS hostname, affirm permission, and generate a DNS authorization challenge if it is not pre-approved.
-2. Publish the returned TXT name/value with the domain's DNS provider. A private random token remains in the browser; the TXT record is a SHA-256 commitment bound to the hostname and token.
-3. Wait for DNS propagation and start analysis. The backend rechecks the TXT record before each non-allowlisted scan. Challenges expire after 24 hours; remove the record afterwards (resolver caches may persist until TTL expires).
-
-DNS control is evidence of control of the requested DNS name, not contractual authorization to test a third party or a shared hosting infrastructure. Only test targets you have permission to assess. No IP literals, internal hosts, arbitrary ports, HTTP crawling, redirects, or credentialed scans.
+- Use HTTPS, egress firewall policies denying private/reserved/metadata destinations, request size limits and additional edge rate limiting. The service blocks targets with any non-public DNS result, pins the validated public IPs on fixed port 443, tests at most four resolved IPs, limits concurrency to two scans, applies a global five-second rate limit and enforces a 30-second per-IP cooldown across aliases. No IP literals, private networks, arbitrary ports or credentials are accepted.
 
 ## Report
 
-Observed TLS 1.2/1.3 handshakes and ciphers, leaf and chain identity/validity/SAN/signature/key sizes, fingerprint, default TLS 1.3 group and handshake signature, and a separate verified forced X25519MLKEM768 probe. The report separates PQC key establishment from authentication; it does not claim compliance, exhaustive support, revocation validation, or internal network coverage. Up to four public IPs are tested. TLS 1.0 and 1.1 are not tested. Export a CycloneDX-style CBOM or inspect raw JSON evidence. No scan results or challenge tokens are persisted by the application; hosting access logs may exist.
+Observed TLS 1.2/1.3 handshakes and ciphers, leaf and chain identity/validity/SAN/signature/key sizes, fingerprint, default TLS 1.3 group and handshake signature, and a separate verified forced X25519MLKEM768 probe. The report separates PQC key establishment from authentication; it does not claim compliance, exhaustive support, revocation validation, or internal network coverage. TLS 1.0 and 1.1 are not tested. Export a CycloneDX-style CBOM or inspect raw JSON evidence. No scan results are persisted by the application; hosting access logs may exist.
 
 ## Tests
 
 ```sh
+python -m pip install -r requirements-dev.txt
 python -m unittest -v test_tls
 ```
 
-Tests cover hostname validation, DNS authorization, public-only address filtering, pinned endpoints and verified handshake evidence. Use an owned TLS test server for deployment smoke tests.
+Tests cover hostname validation, public-only address filtering, bounded pinned endpoints, cooldown, the public discovery kill switch and verified handshake evidence. Use a controlled TLS test server for deployment smoke tests.
